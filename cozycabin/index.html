@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas at the cabin</title>
+<meta name="claude:search" content="Stand at the window of an old log cabin early on Christmas morning while snow falls in the woods. The room is dark until you light the fire, and the old radio on the sill plays carols.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root { --night: #040405; --cream: #f4e7d2; --under: rgba(4, 2, 1, .9); }
+  html, body { height: 100%; margin: 0; background: var(--night); overflow: hidden; overscroll-behavior: none; }
+  body { color: var(--cream); font: 400 17px/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+
+  /* everything stands on one stage. a phone held upright gets the same wide view lying on its side, so all there is to do is turn the phone */
+  #stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; transform-origin: 0 0; }
+  #turn { display: none; position: fixed; margin: 0; left: 0; right: 0; bottom: calc(22px + env(safe-area-inset-bottom)); text-align: center; font-size: 17px; opacity: 0; pointer-events: none; text-shadow: 0 0 3px var(--under), 0 0 14px var(--under), 0 1px 24px var(--under); }
+  .lying #turn { display: block; animation: turn 7s ease .9s both; }
+  @keyframes turn { 0%, 100% { opacity: 0; } 14%, 82% { opacity: .92; } }
+
+  /* one picture. the script sizes it so the window fills the screen */
+  #room { position: fixed; inset: 0; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; }
+  #scene, #hands { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  /*first look*/#scene { background: url(data:image/jpeg;base64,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) center / 100% 100% no-repeat; }/*end*/
+  #scene { animation: wake 2.4s ease-out both; }
+  @keyframes wake { from { opacity: 0; } }
+  #window { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.5s ease-in-out; }
+  #still, #warm { position: absolute; inset: 0; width: 100%; height: 100%; } #still[hidden], #warm[hidden] { display: none; } #warm { opacity: 0; transition: opacity 3s ease-in-out; } #warm.lit { opacity: 1; }
+
+  /* the matches and the radio are switches too. these sit over them, exactly where they stand */
+  #hands button { position: absolute; appearance: none; border: 0; margin: 0; padding: 0; background: none; cursor: pointer; border-radius: 4px; }
+  @media (hover: hover) { #box { clip-path: polygon(17% 27%, 38% 0, 80% 15%, 80% 74%, 100% 74%, 100% 100%, 55% 100%, 48% 91%, 30% 88%, 30% 100%, 0 100%, 0 77%, 17% 70%); } }       /* just the box and the three matches lying beside it. a finger gets a little more room */
+
+  /* the radio's own controls, drawn in the same room by the same light. they come up under it when you're near.
+     everything in here is laid out at the size it was drawn, and the script shrinks the whole strip to fit the radio */
+  #controls { position: fixed; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .5s ease; --heat: 0; user-select: none; -webkit-user-select: none; }
+  .near #controls, #controls:focus-within { opacity: 1; transition-duration: .22s; }
+  #bar { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+  #controls i, #controls b, #controls svg { position: absolute; pointer-events: none; }
+  #controls i { background: url(controls-dark.webp) no-repeat; } #controls b { background: url(controls-lit.webp) no-repeat; opacity: 0; transition: opacity .3s ease; } .playing #controls b { opacity: 1; }
+  #controls i::after { content: ""; position: absolute; inset: 0; background: url(controls-lit.webp) no-repeat; background-position: inherit; opacity: var(--heat); transition: opacity .25s linear; }
+  #controls .shade { background: none; border-radius: 17px; box-shadow: 0 10px 46px 6px rgba(0, 0, 0, .62), 0 4px 10px rgba(0, 0, 0, .5); } #controls .shade::after, #controls #title::after { content: none; }
+  #controls #title { width: 576px; height: 74px; background: url(titles.webp) no-repeat; opacity: 0; transition: opacity .16s ease; } .playing #controls.tuned #title { opacity: 1; transition: opacity .9s ease; }      /* the song's name, printed on the lit card. it goes when the dial moves and comes back with the next station */
+  #controls button, #level { position: absolute; appearance: none; border: 0; margin: 0; padding: 0; background: none; cursor: pointer; pointer-events: none; -webkit-tap-highlight-color: transparent; }
+  .near #controls button, .near #level, #controls:focus-within button, #controls:focus-within #level { pointer-events: auto; }
+  #level { touch-action: none; cursor: ew-resize; } #cap { will-change: transform; } .slim #level { display: none; }
+  #controls svg { width: 60px; height: 60px; margin: -30px 0 0 -30px; fill: #cbb48e; opacity: .74; transition: fill .3s ease, opacity .3s ease; } .slim #controls svg { width: 72px; height: 72px; margin: -36px 0 0 -36px; }
+  .playing #controls svg { fill: #ffb868; opacity: 1; filter: drop-shadow(0 0 9px rgba(255, 140, 40, .45)); }
+  #controls button:active i, #controls button:active svg { transform: translateY(4px); } #controls button:active i { filter: brightness(.72); }
+  /* the volume: a strip of light in the slot, lit as far as the cap */
+  #controls #strip { left: 0; top: 0; width: 307.2px; height: 148.8px; margin: 0; opacity: 1; } #strip path { transition: fill .3s ease; } #strip .edge { fill: #060403; stroke: #060403; stroke-width: 5; stroke-linejoin: round; } #strip .rest { fill: #5d5140; } #strip .full { fill: #cbb48e; } .lit #strip .rest { fill: #6f4e2e; } .lit #strip .full, .lit #cap u { fill: #dfba84; background: #e3bf8a; } .playing #strip .rest { fill: #8a4c16; } .playing #strip .full { fill: #ffc277; }
+  #cap u { position: absolute; left: 32.6px; top: 18px; width: 4.4px; height: 71px; border-radius: 2px; background: #d8c29c; transition: background .3s ease; } .playing #cap u { background: #ffd8a0; box-shadow: 0 0 9px 1px rgba(255, 140, 40, .55); }
+  @media (hover: hover) { #controls button:hover svg { opacity: 1; fill: #ffdcab; } }
+  #controls #radio svg { width: 40px; height: 40px; margin: -20px 0 0 -20px; fill: none; stroke: #ffc98a; stroke-width: 2.6; stroke-linecap: round; opacity: .8; filter: none; } .playing #controls #radio svg { stroke: #4a1c05; opacity: .92; } .slim #controls #radio svg { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+  #controls :focus-visible { outline: 8px solid var(--cream); outline-offset: -6px; border-radius: 20px; }
+  /*controls*/
+  #bar .face { left: 42.2px; top: 28.8px; width: 836px; height: 262px; background-position: -4px -4px; } #bar #card { left: 78.2px; top: 48px; width: 764px; height: 89px; background-position: -4px -270px; }
+  #bar .shade { left: 63.8px; top: 50.4px; width: 792px; height: 218.4px; }
+  #title { left: 171.8px; top: 55.4px; }
+  #back { left: 539.8px; top: 136.8px; width: 153.8px; height: 148.8px; } #back i { left: 2.6px; top: 18px; width: 150px; height: 108px; background-position: -4px -536px; } #back svg { left: 78px; top: 72px; }
+  #next { left: 693.6px; top: 136.8px; width: 168.2px; height: 148.8px; } #next i { left: 0.5px; top: 18px; width: 151px; height: 108px; background-position: -158px -536px; } #next svg { left: 75.8px; top: 72px; }
+  #radio { left: 47px; top: 136.8px; width: 147.4px; height: 148.8px; } #radio i { left: 38.4px; top: 37.2px; width: 70px; height: 70px; background-position: -4px -658px; } #radio svg { left: 73.2px; top: 72px; }
+  #radio b { left: 7.2px; top: 6px; width: 132px; height: 132px; background-position: -167px -658px; }
+  .slim #bar .face { left: -80.2px; top: 28.8px; width: 1080px; height: 168px; background-position: -4px -364px; } .slim #bar #card { left: 66.7px; top: 66px; width: 581px; height: 94px; background-position: -1088px -364px; }
+  .slim #bar .shade { left: -58.6px; top: 50.4px; width: 1036.8px; height: 124.8px; }
+  .slim #title { left: 69.1px; top: 75.8px; }
+  .slim #back { left: 648.7px; top: 24px; width: 166.8px; height: 177.6px; } .slim #back i { left: 12.3px; top: 30px; width: 153px; height: 118px; background-position: -313px -536px; } .slim #back svg { left: 88.8px; top: 88.8px; }
+  .slim #next { left: 815.5px; top: 24px; width: 181.2px; height: 177.6px; } .slim #next i { left: 1.5px; top: 30px; width: 153px; height: 118px; background-position: -470px -536px; } .slim #next svg { left: 78px; top: 88.8px; }
+  .slim #radio { left: -85px; top: 24px; width: 151.7px; height: 177.6px; } .slim #radio i { left: 42.5px; top: 46.3px; width: 85px; height: 84px; background-position: -78px -658px; } .slim #radio svg { left: 85px; top: 88.8px; }
+  .slim #radio b { left: 4.6px; top: 8.4px; width: 161px; height: 162px; background-position: -303px -658px; }
+  #level { left: 194.4px; top: 136.8px; width: 307.2px; height: 148.8px; } #level #cap { left: 1.4px; top: 17.3px; width: 58px; height: 90px; background-position: -772px -270px; }
+  /*end controls*/
+
+  /* the fire and the full screen, small, in the corner */
+  #icons { position: fixed; left: calc(10px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; opacity: 0; transition: opacity 1.4s ease; }
+  #icons.up { opacity: 1; } .lying #icons { left: calc(10px + env(safe-area-inset-top)); bottom: 8px; }
+  #icons button { position: relative; appearance: none; border: 0; margin: 0; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; background: none; color: inherit; font: inherit; cursor: pointer; }
+  #icons button[hidden] { display: none; }
+  #icons svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .82; transition: opacity .2s ease, fill .6s ease, stroke .6s ease; filter: drop-shadow(0 0 3px rgba(4, 2, 1, .8)) drop-shadow(0 0 9px rgba(4, 2, 1, .6)); }
+  .lit #fire svg { fill: rgba(255, 150, 56, .92); stroke: #ffc27a; opacity: 1; }
+  .full #full .out, #full .in { display: none; } .full #full .in { display: block; }
+  #tell { position: absolute; left: 10px; bottom: 44px; white-space: nowrap; font-size: 16px; opacity: 0; transition: opacity .2s ease; pointer-events: none; text-shadow: 0 0 3px var(--under), 0 0 14px var(--under), 0 1px 24px var(--under); }
+  #icons button:focus-visible { outline: 2px solid var(--cream); outline-offset: -4px; border-radius: 8px; } #icons button:focus-visible svg { opacity: 1; }
+  @media (hover: hover) { #icons button:hover svg { opacity: 1; } #icons:has(button:hover) #tell { opacity: 1; } } #icons:has(button:focus-visible) #tell { opacity: 1; }
+  .rest #icons:not(:focus-within) { opacity: 0; } .rest #icons:not(:focus-within) button { pointer-events: none; }
+  .rest, .rest #hands button { cursor: none; }
+  .unseen { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { #window, #icons, #controls, #controls * { transition: none !important; } #scene { animation: none; } }
+</style>
+<link rel="icon" href="/icon.svg">
+<link rel="canonical" href="https://loganmbrand.com/cozycabin/">
+<meta name="description" content="A snowy Christmas morning by the fire.">
+<meta property="og:title" content="Cozy Cabin">
+<meta property="og:description" content="A snowy Christmas morning by the fire.">
+<meta property="og:url" content="https://loganmbrand.com/cozycabin/">
+<meta property="og:image" content="https://loganmbrand.com/cozycabin/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<div id="stage">
+<div id="room" role="img" aria-label="Standing at the window of an old log cabin early on Christmas morning. Snow falls past foggy firs on a hillside. Snow has banked up in the corners of each pane. A lantern, a box of kitchen matches, a pair of knitted mittens, a steaming mug and an old radio sit on the worn sill, between faded checked curtains.">
+  <div id="scene"><img id="still" alt="" data-src="dark.jpg" hidden><img id="warm" alt="" data-src="backup.jpg" hidden></div>
+  <canvas id="window"></canvas>
+  <div id="hands">
+    <button id="box" type="button" tabindex="-1" aria-hidden="true"></button>
+    <button id="set" type="button" tabindex="-1" aria-hidden="true"></button>
+  </div>
+</div>
+<div id="controls" role="group" aria-label="Radio">
+  <div id="bar"><i class="shade"></i><i class="face"></i><b id="card"></b><i id="title"></i>
+    <button id="radio" type="button" aria-label="Turn on the radio"><i></i><b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6v7.6M7.3 6.6a7.4 7.4 0 1 0 9.4 0"/></svg></button>
+    <div id="level" role="slider" tabindex="0" aria-label="Volume" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><svg id="strip" viewBox="0 0 307.2 148.8" aria-hidden="true"><clipPath id="upto"><rect id="far" width="203" height="149"/></clipPath><path class="edge" d="M13.0 59.9L288.0 52.0Q294.0 52.0 294.0 58.0V65.2Q294.0 71.2 288.0 71.2L13.0 63.300000000000004Q10.700000000000001 61.6 13.0 59.9Z"/><path class="rest" d="M13.0 59.9L288.0 52.0Q294.0 52.0 294.0 58.0V65.2Q294.0 71.2 288.0 71.2L13.0 63.300000000000004Q10.700000000000001 61.6 13.0 59.9Z"/><path class="full" clip-path="url(#upto)" d="M13.0 59.9L288.0 52.0Q294.0 52.0 294.0 58.0V65.2Q294.0 71.2 288.0 71.2L13.0 63.300000000000004Q10.700000000000001 61.6 13.0 59.9Z"/></svg><i id="cap"><u></u></i></div>
+    <button id="back" type="button" aria-label="Previous song"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2.4v14H4zM20 5v14L8.2 12z"/></svg></button>
+    <button id="next" type="button" aria-label="Next song"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 5H20v14h-2.4zM4 5l11.8 7L4 19z"/></svg></button>
+  </div>
+</div>
+<div id="icons">
+  <button id="fire" type="button" aria-label="Light the fire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.4 2.6c.5 3.3 5.9 6 5.9 11.9a6.3 6.3 0 0 1-6.3 6.6 6.3 6.3 0 0 1-6.3-6.5c0-2.6 1.4-4.4 2.6-5.7.2 1.6.9 2.7 2 3.2-.5-3.7.4-7.2 2.1-9.5z"/></svg></button>
+  <button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+  <span id="tell" aria-hidden="true"></span>
+</div>
+</div>
+<p id="turn">Turn your phone</p>
+<p id="song" class="unseen" aria-live="polite"></p>
+<audio id="radio-sound" preload="none"></audio>
+<audio id="static" src="static.mp3" loop preload="none"></audio>
+<audio id="knob" src="knob.mp3" preload="auto"></audio>
+<script src="window.js"></script>
+<script src="fire.js"></script>
+<script src="sounds.js"></script>
+<script src="cabin.js"></script>
+</body>
+</html>
