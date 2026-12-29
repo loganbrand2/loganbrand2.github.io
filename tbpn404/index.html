@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080c0b">
+<title>TBPN 404</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/horse-favicon.png">
+<link rel="icon" type="image/svg+xml" href="assets/horse-favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/horse-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Krona+One&display=swap"><link rel="preload" href="assets/barlow-display.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="styles.css?v=no-page-logo-6"><link rel="stylesheet" href="intro.css"><script src="intro.js"></script><script type="module" src="game.js"></script>
+<link rel="canonical" href="https://loganmbrand.com/tbpn404/">
+<meta name="description" content="An unofficial TBPN fan game. Ride, smash the gong and take your startup public.">
+<meta property="og:title" content="TBPN 404">
+<meta property="og:description" content="An unofficial TBPN fan game. Ride, smash the gong and take your startup public.">
+<meta property="og:url" content="https://loganmbrand.com/tbpn404/">
+<meta property="og:image" content="https://loganmbrand.com/tbpn404/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="logo-free">
+<main>
+<div class="game-frame">
+<section id="game-stage" class="game-stage" tabindex="0" aria-label="404 horse runner. Space or tap to saddle up. Tap Space for a short jump; hold for a higher, longer jump. G raises a round when the gong is charged and refills runway. P pauses. M mutes.">
+<canvas id="game-canvas" width="960" height="420" aria-label="A pixel horse and rider in Los Angeles"></canvas>
+<div id="start-overlay" class="start-overlay"><div class="intro-composition"><h1 aria-label="404"><span class="ordinary-digits" aria-hidden="true">404</span><svg class="broadcast-digits" viewBox="0 0 726 220" aria-hidden="true" focusable="false"><defs><linearGradient id="chrome-digits" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#e7edf2"/><stop offset="1" stop-color="#8298b2"/></linearGradient></defs><g fill="url(#chrome-digits)" fill-rule="evenodd"><path d="M96 0H182V126H218V174H182V220H116V174H0V122ZM62 126H116V52Z"/><path d="M300 0H424Q474 0 474 50V170Q474 220 424 220H300Q250 220 250 170V50Q250 0 300 0ZM323 52V168H401V52Z"/><path d="M604 0H690V126H726V174H690V220H624V174H508V122ZM570 126H624V52Z"/></g></svg></h1><img id="idle-horse" src="assets/tbpn-patina-horse-pixel.png" width="320" height="480" alt="A pixel-art rearing horse statue with green copper patina, inspired by the TBPN studio horse"><svg class="horse-foreground" viewBox="0 0 1024 1536" aria-hidden="true" focusable="false"><defs><clipPath id="opening-forelegs"><path d="M257 393L227 397L204 415L182 451L149 502L108 536L102 609L90 638L91 692L132 692L183 662L186 617L166 609L169 580L211 526L257 472L273 449L274 421Z M411 489L385 533L353 576L302 628L293 657L302 728L309 789L350 785L393 756L390 714L358 694L354 660L390 616L444 552L455 590L463 628L494 677L531 713L568 735L617 743L652 725L669 691L655 652L626 624L601 629L570 604L528 554L489 488L469 471L441 467Z"/></clipPath><filter id="hoof-contact" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="8" dy="10" stdDeviation="4" flood-color="#031810" flood-opacity=".55"/></filter></defs><g filter="url(#hoof-contact)"><image href="assets/tbpn-patina-horse-pixel.png" width="1024" height="1536" clip-path="url(#opening-forelegs)"/></g></svg><span class="intro-overprint" aria-hidden="true">404</span><p class="intro-caption">Page not found</p></div><button id="start-button"><span class="desktop-prompt">Press <kbd class="mechanical-key">space</kbd> to saddle up</span><span class="touch-prompt">Tap to saddle up</span></button></div>
+<div id="hud" class="hud" hidden>
+<div class="hud-top">
+<div class="hud-left"><div class="tools"><button id="sound-button" class="icon-button" aria-label="Enable sound" title="Sound (M)" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="sound-wave" d="m17 9 5 6m0-6-5 6"/></svg></button><button id="pause-button" class="icon-button" aria-label="Pause game" title="Pause (P)"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 4h3v12H5zM12 4h3v12h-3z"/></svg></button></div><div class="stage-status"><span id="funding-stage">Idea stage</span></div></div>
+<div class="scoreboard"><div id="runway-status" class="runway-status"><span class="runway-label">Runway</span><div id="runway-meter" class="runway-meter" role="progressbar" aria-label="Runway remaining" aria-valuemin="0" aria-valuemax="26" aria-valuenow="26"><span id="runway-fill"></span></div></div><div class="scores" aria-label="Run score"><span class="best">HI <b id="best">00000</b></span><b id="score">00000</b><span class="token-count">Tokens <b id="tokens">000</b></span></div></div>
+<div class="funding-controls"><button id="gong-button" aria-label="SMASH THE GONG. Collect 10 tokens to raise a round and refill runway." aria-disabled="true"><span class="gong-symbol" aria-hidden="true">◉</span><span id="gong-label">SMASH THE GONG</span><span id="gong-charge">0/10</span><kbd>G</kbd></button></div>
+</div></div>
+<div id="play-controls" class="play-controls" hidden><span id="rider-label">Playing as: <strong id="rider-name">John</strong></span><span class="touch-prompt jump-hint">Tap / hold to jump</span></div>
+<div id="power-status" class="power-status" hidden>
+<div id="ramp-status" class="power-track" hidden><img src="assets/ramp-logo.svg" alt="Ramp"><div id="ramp-meter" class="power-meter" role="progressbar" aria-label="Ramp boost remaining" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="ramp-fill"></span></div></div>
+<div id="shield-status" class="power-track" hidden><img src="assets/crowdstrike-falcon.svg" alt="CrowdStrike"><div id="shield-meter" class="power-meter" role="progressbar" aria-label="CrowdStrike protection remaining" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="shield-fill"></span></div></div>
+</div>
+<div id="event-toast" class="event-toast" role="status" hidden></div>
+<div id="result-overlay" class="modal-layer" hidden><div class="modal-card" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="result-eyebrow"><p id="result-eyebrow">Runway ended</p><div class="result-metrics"><div class="result-score"><span class="metric-label" id="result-score-label">Score</span><h2 id="result-title">00000</h2></div><div class="result-tokens"><span class="metric-label">Tokens</span><p id="result-tokens">0</p></div></div><p class="result-stage" id="result-stage"></p><button id="retry-button"><span class="desktop-prompt">Run it back <kbd class="mechanical-key">space</kbd></span><span class="touch-prompt">Tap to run it back</span></button></div></div>
+<div id="pause-overlay" class="modal-layer" hidden><div class="modal-card pause-card" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="pause-title"><h2 id="pause-title">Paused</h2><p class="pause-copy">This pause was brought to you by Effective Altruism</p><button id="resume-button"><span class="desktop-prompt">Get back in the arena <kbd class="mechanical-key">space</kbd></span><span class="touch-prompt">Tap to get back in the arena</span></button></div></div>
+<canvas id="effects-canvas" width="960" height="420" aria-hidden="true"></canvas>
+</section>
+</div>
+</main><div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<noscript><p>404 · Page not found. <a href="https://www.tbpn.com/">Return to TBPN</a></p></noscript>
+</body></html>
