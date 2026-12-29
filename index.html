@@ -16,13 +16,13 @@
 <meta property="og:image:alt" content="Logan Brand's projects as cases on a wood shelf">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1310">
-<link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-32.png?2" sizes="32x32" type="image/png">
+<link rel="icon" href="/icon-192.png?2" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?2">
 <link rel="preload" as="image" href="/home/shelf.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Abril+Fatface&family=IM+Fell+Double+Pica&family=Libre+Franklin:wght@400;500;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=IM+Fell+Double+Pica&family=Jost:wght@500&family=Libre+Franklin:wght@400;500;800&display=swap">
 <style>
 :root {
   --room: #1b1310;
@@ -51,7 +51,9 @@ nav svg { display: block; width: 18px; height: 18px; }
 /* Lengths on the shelf are shares of --cw, the width of one case. You stand in front of it, looking from a little above the cases. */
 .row { position: relative; z-index: 1; margin: 88px 0 104px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding: 40px 0 calc(var(--cw) * .235); cursor: grab; }
 .row::-webkit-scrollbar { display: none; }
-.row { transition: opacity .6s; } .row.wait { opacity: 0; transition: none; }
+/* The shelf comes up first, then the cases from left to right. Waiting is .004 and not 0, so the browser draws the pictures before the fade and not during it. The fade is on the sides, since fading a whole case would flatten it. */
+.wood::before, .stage li :is(.cast, .front, .back, .spine, .edge, .top-side, .foot) { transition: opacity .9s cubic-bezier(.35, 0, .35, 1); }
+.wood.wait::before, .stage li.wait :is(.cast, .front, .back, .spine, .edge, .top-side, .foot) { opacity: .004; transition: none; }
 .row.dragging { cursor: grabbing; scroll-snap-type: none; }
 .track { position: relative; }
 .track > i { position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: start; }
@@ -115,7 +117,7 @@ nav svg { display: block; width: 18px; height: 18px; }
 .back h2 { font-size: 8cqw; line-height: 1.05; font-weight: 500; letter-spacing: -.02em; margin-bottom: 3.5cqw; }
 .lex .back h2 { font: 400 10cqw/1 "IM Fell Double Pica", Georgia, serif; letter-spacing: -.02em; }
 .cabin .back h2 { font: 400 9cqw/1 Caprasimo, Georgia, serif; color: #edb045; }
-.chess .back h2 { font: 400 10.5cqw/1 "Abril Fatface", Didot, serif; }
+.chess .back h2 { font: 500 8.6cqw/1 Jost, Futura, sans-serif; letter-spacing: .03em; text-transform: uppercase; }
 .derby .back h2 img { display: block; height: 5.85cqw; margin: 1.2cqw 0 4.6cqw; }
 .shot { display: block; flex: none; width: 100%; height: 56cqw; margin-bottom: 8cqw; object-fit: cover; }
 .back p { text-wrap: pretty; }
@@ -357,14 +359,19 @@ items.forEach((li, i) => {
   });
 });
 size();
-// The shelf shows up whole, not one picture at a time
-const looks = [getComputedStyle(row.querySelector(".wood"), "::before"), ...[...stage.querySelectorAll(".front, .spine, .edge, .top-side")].map((e) => getComputedStyle(e))];
-const needed = looks.map((l) => /url\("(.+?)"\)/.exec(l.backgroundImage)?.[1]).filter(Boolean);
-row.classList.add("wait");
-Promise.race([
-  Promise.all(needed.map((url) => { const p = new Image(); p.src = url; return p.decode().catch(() => {}); })),
-  new Promise((done) => setTimeout(done, 5000)),
-]).then(() => row.classList.remove("wait"));
+// The shelf comes up, then each case from left to right, once its own pictures are ready. Nothing waits more than five seconds.
+const wood = row.querySelector(".wood"), pause = (ms) => new Promise((done) => setTimeout(done, ms));
+const drawn = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+const ready = (looks) => Promise.race([pause(5000), Promise.all(looks.map((l) => {
+  const p = new Image(); p.src = /url\("(.+?)"\)/.exec(l.backgroundImage)?.[1] ?? "";
+  return p.decode().catch(() => {});
+}))]);
+const arrive = (e, looks, after, gap) => {
+  e.classList.add("wait");
+  return Promise.all([after, ready(looks)]).then(drawn).then(() => { e.classList.remove("wait"); return pause(calm ? 0 : gap); });
+};
+items.reduce((after, li) => arrive(li, [...li.querySelectorAll(".front, .back, .spine, .edge, .top-side")].map((e) => getComputedStyle(e)), after, 170),
+  arrive(wood, [getComputedStyle(wood, "::before")], null, 200));
 dialog.addEventListener("cancel", (e) => { e.preventDefault(); putBack(); });
 dialog.addEventListener("click", (e) => {
   if (!held || e.target.closest("a")) return;
