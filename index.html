@@ -19,7 +19,7 @@
 <link rel="icon" href="/icon-32.png?2" sizes="32x32" type="image/png">
 <link rel="icon" href="/icon-192.png?2" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?2">
-<link rel="preload" as="image" href="/home/shelf.jpg">
+<link rel="preload" as="image" href="/home/shelf.jpg?2e36405f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=IM+Fell+Double+Pica&family=Jost:wght@500&family=Libre+Franklin:wght@400;500;800&display=swap">
@@ -61,7 +61,7 @@ nav svg { display: block; width: 18px; height: 18px; }
 .stage li { position: absolute; top: 0; left: 0; height: 100%; transform-style: preserve-3d; }
 /* One photo of the whole board from where you stand (cases/shelf.py). 6.4 cases wide, from .42 above the line they stand on to .30 below. */
 .wood { position: sticky; left: 0; height: 0; }
-.wood::before { content: ""; position: absolute; left: 0; top: calc(var(--cw) * (1 / .7 - .42) + 2px); width: 100%; height: calc(var(--cw) * .72); pointer-events: none; background: url(/home/shelf.jpg) 50% 0 / max(100%, calc(var(--cw) * 6.4)) 100% no-repeat; }
+.wood::before { content: ""; position: absolute; left: 0; top: calc(var(--cw) * (1 / .7 - .42) + 2px); width: 100%; height: calc(var(--cw) * .72); pointer-events: none; background: url(/home/shelf.jpg?2e36405f) 50% 0 / max(100%, calc(var(--cw) * 6.4)) 100% no-repeat; }
 .pick { position: relative; height: 100%; transform-style: preserve-3d; }
 /* The window is up and to the left, so shadows fall back and to the right */
 .cast { position: absolute; left: 0; top: 100%; width: calc(100% + var(--cw) * .34); height: calc(var(--cw) * .62); transform-origin: 50% 0; transform: translate3d(0, 1px, calc(var(--cw) * -.52)) rotateX(90deg); background: radial-gradient(closest-side, rgb(6 3 2 / .85), rgb(6 3 2 / .5) 55%, transparent); pointer-events: none; }
@@ -99,16 +99,16 @@ nav svg { display: block; width: 18px; height: 18px; }
 .hand .front::before { transition: background-position .75s; }
 
 /* Every side is a photograph of the case, made by cases/shoot.sh */
-.lex .front { background-image: url(/home/lex-front.jpg); } .lex .spine { background-image: url(/home/lex-spine.jpg); }
-.lex .back { background-image: url(/home/lex-back.jpg); } .lex .top-side { background-image: url(/home/lex-top.jpg); } .lex .edge { background-image: url(/home/lex-edge.jpg); }
-.cabin .front { background-image: url(/home/cabin-front.jpg); } .cabin .spine { background-image: url(/home/cabin-spine.jpg); }
-.cabin .back { background-image: url(/home/cabin-back.jpg); } .cabin .top-side { background-image: url(/home/cabin-top.jpg); } .cabin .edge { background-image: url(/home/cabin-edge.jpg); }
-.chess .front { background-image: url(/home/chess-front.jpg); } .chess .spine { background-image: url(/home/chess-spine.jpg); }
-.chess .back { background-image: url(/home/chess-back.jpg); } .chess .top-side { background-image: url(/home/chess-top.jpg); } .chess .edge { background-image: url(/home/chess-edge.jpg); }
-.derby .front { background-image: url(/home/derby-front.jpg); } .derby .spine { background-image: url(/home/derby-spine.jpg); }
-.derby .back { background-image: url(/home/derby-back.jpg); } .derby .top-side { background-image: url(/home/derby-top.jpg); } .derby .edge { background-image: url(/home/derby-edge.jpg); }
-.vibe .front { background-image: url(/home/vibe-front.jpg); } .vibe .spine { background-image: url(/home/vibe-spine.jpg); }
-.vibe .back { background-image: url(/home/vibe-back.jpg); } .vibe .top-side { background-image: url(/home/vibe-top.jpg); } .vibe .edge { background-image: url(/home/vibe-edge.jpg); }
+.lex .front { background-image: url(/home/lex-front.jpg?5825043c); } .lex .spine { background-image: url(/home/lex-spine.jpg?d73ad355); }
+.lex .back { background-image: url(/home/lex-back.jpg?08de13cd); } .lex .top-side { background-image: url(/home/lex-top.jpg?8fee3419); } .lex .edge { background-image: url(/home/lex-edge.jpg?a47c1044); }
+.cabin .front { background-image: url(/home/cabin-front.jpg?4e7b74d5); } .cabin .spine { background-image: url(/home/cabin-spine.jpg?13465081); }
+.cabin .back { background-image: url(/home/cabin-back.jpg?3b96adc7); } .cabin .top-side { background-image: url(/home/cabin-top.jpg?3abf7352); } .cabin .edge { background-image: url(/home/cabin-edge.jpg?49b0dc08); }
+.chess .front { background-image: url(/home/chess-front.jpg?f07722ba); } .chess .spine { background-image: url(/home/chess-spine.jpg?7963d96e); }
+.chess .back { background-image: url(/home/chess-back.jpg?452c89fa); } .chess .top-side { background-image: url(/home/chess-top.jpg?012a8356); } .chess .edge { background-image: url(/home/chess-edge.jpg?1d5d92fe); }
+.derby .front { background-image: url(/home/derby-front.jpg?cc21bf37); } .derby .spine { background-image: url(/home/derby-spine.jpg?408eae31); }
+.derby .back { background-image: url(/home/derby-back.jpg?649eafee); } .derby .top-side { background-image: url(/home/derby-top.jpg?e2da906f); } .derby .edge { background-image: url(/home/derby-edge.jpg?21084baa); }
+.vibe .front { background-image: url(/home/vibe-front.jpg?d3cd5136); } .vibe .spine { background-image: url(/home/vibe-spine.jpg?e7882c5d); }
+.vibe .back { background-image: url(/home/vibe-back.jpg?409aa5b2); } .vibe .top-side { background-image: url(/home/vibe-top.jpg?f643177e); } .vibe .edge { background-image: url(/home/vibe-edge.jpg?602dd79b); }
 .lex .back { color: #1c1006; } .cabin .back { color: #f6d9a0; } .chess .back { color: #f3e4c4; } .derby .back { color: #dfe8ee; } .vibe .back { color: #f0e7cf; }
 .derby .go { background: #dfe8ee; color: #0a1712; } .vibe .go { background: #f0e7cf; color: #1d2616; }
 
@@ -172,7 +172,7 @@ dialog.up::backdrop { background: rgb(13 8 6 / .86); }
     <li><div class="pick"><button class="take" type="button" aria-label="Lex Through Time"></button><div class="cast"></div><div class="case lex"><div class="box">
       <div class="front"></div><div class="spine"></div><div class="edge"></div><div class="top-side"></div><div class="foot"></div>
       <div class="back">
-        <img class="shot" src="/home/fall.jpg" alt="North Main Street in the fall of 1910">
+        <img class="shot" src="/home/fall.jpg?8d57a318" alt="North Main Street in the fall of 1910">
         <h2>Lex Through Time</h2>
         <p>Walk through Lexington, Virginia in any year since 1778.</p>
         <p class="end">Coming soon</p>
@@ -182,7 +182,7 @@ dialog.up::backdrop { background: rgb(13 8 6 / .86); }
     <li><div class="pick"><button class="take" type="button" aria-label="Cozy Cabin"></button><div class="cast"></div><div class="case cabin"><div class="box">
       <div class="front"></div><div class="spine"></div><div class="edge"></div><div class="top-side"></div><div class="foot"></div>
       <div class="back">
-        <img class="shot" src="/home/sill.jpg" alt="A mug and an old radio on the sill, with snow outside">
+        <img class="shot" src="/home/sill.jpg?bb5674a0" alt="A mug and an old radio on the sill, with snow outside">
         <h2>Cozy Cabin</h2>
         <p>A snowy Christmas morning by the fire.</p>
         <p class="end"><a class="go" href="/cozycabin/">Open</a><a href="/cozycabin/credits/">Sound credits</a></p>
@@ -192,7 +192,7 @@ dialog.up::backdrop { background: rgb(13 8 6 / .86); }
     <li><div class="pick"><button class="take" type="button" aria-label="Sunday Chess"></button><div class="cast"></div><div class="case chess"><div class="box">
       <div class="front"></div><div class="spine"></div><div class="edge"></div><div class="top-side"></div><div class="foot"></div>
       <div class="back">
-        <img class="shot" src="/home/study.jpg" alt="A marble chessboard on a dark wood table, with sunlight falling across it">
+        <img class="shot" src="/home/study.jpg?af58f606" alt="A marble chessboard on a dark wood table, with sunlight falling across it">
         <h2>Sunday Chess</h2>
         <p>Modern online chess loses so much of the character of playing on physical boards. This is my attempt to restore a fraction of&nbsp;that.</p>
         <p class="end">Coming soon</p>
@@ -202,8 +202,8 @@ dialog.up::backdrop { background: rgb(13 8 6 / .86); }
     <li><div class="pick"><button class="take" type="button" aria-label="TBPN 404"></button><div class="cast"></div><div class="case derby"><div class="box">
       <div class="front"></div><div class="spine"></div><div class="edge"></div><div class="top-side"></div><div class="foot"></div>
       <div class="back">
-        <img class="shot" src="/home/run.jpg" alt="A host in a suit jumps a horse over server racks outside the TBPN Ultradome as the game says Entered the S&amp;P 500">
-        <h2><img src="/home/tbpn-name.png" alt="TBPN 404"></h2>
+        <img class="shot" src="/home/run.jpg?5b0a0d7e" alt="A host in a suit jumps a horse over server racks outside the TBPN Ultradome as the game says Entered the S&amp;P 500">
+        <h2><img src="/home/tbpn-name.png?2e5ac152" alt="TBPN 404"></h2>
         <p>An unofficial error page game for my favorite tech and business podcast.</p>
         <p class="end"><a class="go" href="/tbpn404/">Play</a><a href="/tbpn404/credits/">Sound credits</a></p>
       </div>
@@ -212,7 +212,7 @@ dialog.up::backdrop { background: rgb(13 8 6 / .86); }
     <li><div class="pick"><button class="take" type="button" aria-label="Vibe Break"></button><div class="cast"></div><div class="case vibe"><div class="box">
       <div class="front"></div><div class="spine"></div><div class="edge"></div><div class="top-side"></div><div class="foot"></div>
       <div class="back">
-        <video class="shot" src="/home/vibe-break-loop.mp4" poster="/home/vibe-still.jpg" muted loop playsinline preload="none" aria-label="A circle breathes slowly in the corner of ChatGPT while it thinks"></video>
+        <video class="shot" src="/home/vibe-break-loop.mp4" poster="/home/vibe-still.jpg?b105448f" muted loop playsinline preload="none" aria-label="A circle breathes slowly in the corner of ChatGPT while it thinks"></video>
         <h2>Vibe Break</h2>
         <p>A moment of zen while AI thinks.</p>
         <p class="end"><a class="go" href="/home/vibe-break.mp4">Watch</a></p>
