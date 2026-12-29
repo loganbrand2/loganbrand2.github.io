@@ -128,7 +128,7 @@
   }
   const once = s => { s.level = 1; apply(s); try { s.sound.currentTime = 0; } catch (e) { /* first time */ } start(s); };
   function crackle() {                                                 // you hear the fire while it burns, and the snow falling all the time. the fire is a real one, left whole, and it never comes to an end
-    const f = lit && heard; if (!air) return; if (f !== fire.on) { fire.on = f; air.fire(f, !f ? 1.6 : heat > .5 ? 5 : 6); } if (heard && !outside.on) { outside.on = true; air.outside(true, 4); }
+    const f = lit && heard; if (!air) return; if (f !== fire.on) { fire.on = f; air.fire(f, !f ? 1.6 : heat > .5 ? 5 : 6); } const under = lit || radio.on; if (heard && (!outside.on || outside.under !== under)) { air.outside(true, outside.on ? 5 : 2.6, under); outside.on = true; outside.under = under; }
   }
 
   // The radio. Changing the song turns the dial: this station sinks into quiet static, the needle moves over, and the next one comes up out of it
@@ -164,8 +164,10 @@
   controls.addEventListener('pointerdown', () => come(6000)); controls.addEventListener('keydown', () => { if (shows()) come(6000); });
   function shown_() { icons.classList.add('up'); if (root.classList.contains('touch')) come(7500); }           // a phone has no cursor to come near with, so there they show themselves once at the start, and after that when the radio is tapped
 
-  // The first touch anywhere lets the page make a sound, so you hear the morning outside. It never lights the fire. Only the flame in the corner and the matches do that.
-  function touch(e) { if (heard) return; heard = true; nudge(); if (air) air.wake(); turnSound.sound.preload = 'auto'; crackle(); }
+  // You hear the morning outside as soon as the browser allows it. Some let a page make sound from the start. The rest wait for the first touch, anywhere at all, and then a small speaker sits in the corner until there is one. None of this lights the fire. Only the flame in the corner and the matches do that.
+  function hear() { if (heard) return; heard = true; crackle(); }
+  function touch() { if (heard && !(air && air.held)) return; nudge(); if (air) air.wake(); turnSound.sound.preload = 'auto'; hear(); }
+  if (air) { let gone = 0; const muted = () => { if (gone || !air.held) return; el('hear').hidden = false; tell(); }; air.playing = () => { hear(); if (gone) return; gone = 1; const b = el('hear'); if (b.hidden) return; b.classList.add('on'); setTimeout(() => { b.classList.add('off'); setTimeout(() => { if (document.activeElement === b) b.blur(); b.hidden = true; }, 700); }, 1100); }; addEventListener('load', () => setTimeout(muted, 1300)); document.addEventListener('visibilitychange', () => document.hidden || setTimeout(muted, 900)); }
   const again = () => { if (heard && !document.hidden && air) air.wake(); }; ['pointerup', 'click', 'keyup'].forEach(n => addEventListener(n, again, { passive: true }));      // an iPhone only lets sound start once the finger has lifted
   ['pointerdown', 'keydown'].forEach(n => addEventListener(n, touch, { capture: true, passive: true })); addEventListener('pointerdown', nudge, { passive: true });
   const tend = () => { touch(); if (performance.now() - turned > (lit ? 2000 : 450)) light(!lit); };            // a double click counts once, and pressing again before it has caught doesn't put it back out

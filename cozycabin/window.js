@@ -93,7 +93,7 @@
         x += out_ * (1. - c);
       }
       float all = here * pane.r * (1. - .8 * c); if (all > .003) x = mix(x, mix(view(w, 8.5 + size), view(vec2(w.x * .6, .80), 8.5 + size), .38) * .95, all);                              // dust scatters the light, so you see all of the outside at once through it
-      x += pane.b * here * vec3(.27, .26, .25) * (outC * dusk + fireC * flame);                          // and a little of the fire comes back off them
+      x += pane.b * here * (1. - .8 * c) * vec3(.27, .26, .25) * (outC * dusk + fireC * flame);          // and a little of the fire comes back off them. in front of snow, which is as pale as they are, you hardly see them
       if (steamy > 0.) { vec2 q = back(s, .04) - mug.xy; float h = max(0., (q.y - .004) / mug.w), rim = .0062 - .0085 * sqrt(max(0., 1. - q.x * q.x / .00156)); vec2 v = vec2(.5 + q.x / mug.z / (1. + .3 * h), 1. - h);                 // the steam. it comes off the whole face of the coffee, behind the near edge of the cup, and thins as it climbs until there is none
         if (h < .8 && abs(v.x - .5) < .5 && q.y > rim) { float r = .004 + .010 * h, t = 0.; for (int i = 0; i < 4; i++) { float k = textureLod(steam, v + r * vec2(float(i & 1) - .5, float(i >> 1) - .5), 0.).r; t += k * k; }
           t *= .25 * steamy * smoothstep(0., .017, q.y - rim) * (1. - smoothstep(.20, .76, h)); x = mix(x, outC * vec3(.46, .55, .64) * mix(.55, 1., smoothstep(.0, .4, h)) + fireC * burn.x * mix(.105, .045, min(1., h * 2.)), t); } }
