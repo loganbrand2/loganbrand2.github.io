@@ -10,72 +10,362 @@
 <meta property="og:description" content="Product builder and new dad living in Raleigh, NC.">
 <meta property="og:url" content="https://loganmbrand.com/">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#f6f3ed">
+<meta name="theme-color" content="#1b1310">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" as="image" href="/home/shelf.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Fraunces:opsz,wght@9..144,400&family=Space+Mono&display=swap">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Abril+Fatface&family=IM+Fell+Double+Pica&family=Libre+Franklin:wght@400;500;800&display=swap">
+<style>
+:root {
+  --room: #1b1310;
+  --light: #ece7e2;
+  --soft: #a69a91;
+  --thick: .19;
+}
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; background: var(--room); }
+body { color: var(--light); font: 400 17px/1.5 "Libre Franklin", "Franklin Gothic Book", "Helvetica Neue", Arial, sans-serif; overflow-x: hidden; }
+a { color: inherit; text-decoration: underline 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 4px; }
+a:hover { text-decoration-color: currentColor; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--light); outline-offset: 6px; border-radius: 2px; }
+
+/* First screen */
+.top, .about { width: min(36em, 100% - 48px); margin: 0 auto; }
+.top { padding-top: 112px; }
+h1 { font-size: 26px; line-height: 1.3; font-weight: 400; letter-spacing: -.015em; }
+.top p { color: var(--soft); }
+nav { display: flex; gap: 2px; margin: 8px 0 0 -13px; color: var(--soft); }
+nav a { padding: 13px; }
+nav a:hover { color: var(--light); }
+nav svg { display: block; width: 18px; height: 18px; }
+
+/* Lengths on the shelf are shares of --cw, the width of one case. You stand in front of it, looking from a little above the cases. */
+.row { position: relative; z-index: 1; margin: 88px 0 104px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding: 40px 0 calc(var(--cw) * .235); cursor: grab; }
+.row::-webkit-scrollbar { display: none; }
+.row { transition: opacity .6s; } .row.wait { opacity: 0; transition: none; }
+.row.dragging { cursor: grabbing; scroll-snap-type: none; }
+.track { position: relative; }
+.track > i { position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: start; }
+.stage { position: sticky; left: 0; list-style: none; transform-style: preserve-3d; perspective: calc(var(--cw) * 5.2); perspective-origin: 50% -25%; }
+.stage li { position: absolute; top: 0; left: 0; height: 100%; transform-style: preserve-3d; }
+/* One photo of the whole board from where you stand (cases/shelf.py). 6.4 cases wide, from .42 above the line they stand on to .30 below. */
+.wood { position: sticky; left: 0; height: 0; }
+.wood::before { content: ""; position: absolute; left: 0; top: calc(var(--cw) * (1 / .7 - .42) + 2px); width: 100%; height: calc(var(--cw) * .72); pointer-events: none; background: url(/home/shelf.jpg) 50% 0 / max(100%, calc(var(--cw) * 6.4)) 100% no-repeat; }
+.pick { position: relative; height: 100%; transform-style: preserve-3d; }
+/* The window is up and to the left, so shadows fall back and to the right */
+.cast { position: absolute; left: 0; top: 100%; width: calc(100% + var(--cw) * .34); height: calc(var(--cw) * .62); transform-origin: 50% 0; transform: translate3d(0, 1px, calc(var(--cw) * -.52)) rotateX(90deg); background: radial-gradient(closest-side, rgb(6 3 2 / .85), rgb(6 3 2 / .5) 55%, transparent); pointer-events: none; }
+.take { position: absolute; inset: 0; width: 100%; transform: translateZ(1px); cursor: pointer; }
+.dragging .take { cursor: grabbing; }
+.take:focus-visible { outline: none; }
+/* A case is a real box with a front, a spine and a back */
+.case { --w: 100%; position: relative; width: var(--w); aspect-ratio: .7; container-type: inline-size; transform-style: preserve-3d; }
+.pick .case { position: absolute; left: 50%; width: var(--cw); margin-left: calc(var(--cw) / -2); transform: translateZ(var(--z, 0px)) rotateY(var(--a, 0deg)); pointer-events: none; }
+.pick .box { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+/* Slides toward you when you point at it. Not while the shelf is moving, or it would grab whatever passes under the mouse. */
+@media (hover: hover) {
+  .row:not(.moving) .pick:hover .box { transform: translateZ(17cqw) rotateY(9deg); }
+  .row:not(.moving) .aside .pick:hover .box { transform: translateX(-17cqw); }
+}
+.keys .pick:has(.take:focus-visible) .box { transform: translateZ(12cqw); }
+.keys .aside .pick:has(.take:focus-visible) .box { transform: translateX(-12cqw); }
+.pick.out .case { visibility: hidden; }
+.keys .pick:has(.take:focus-visible) :is(.front, .spine) { outline: 3px solid var(--light); outline-offset: 4px; }
+.box { position: absolute; inset: 0; transform-style: preserve-3d; }
+.front, .back, .spine, .edge, .top-side { position: absolute; top: -1px; height: calc(100% + 2px); overflow: hidden; backface-visibility: hidden; border: 1px solid transparent; border-radius: calc(.8cqw + 1px); background: 50% 50% / 100% 100% no-repeat padding-box; }
+.front, .back { left: -1px; width: calc(100% + 2px); }
+.front { transform: translateZ(calc(var(--thick) * 50cqw)); }
+.back { transform: rotateY(180deg) translateZ(calc(var(--thick) * 50cqw)); }
+.spine, .edge { width: calc(var(--thick) * 100cqw + 2px); }
+.spine { left: calc(var(--thick) * -50cqw - 1px); transform: rotateY(-90deg); }
+.edge { right: calc(var(--thick) * -50cqw - 1px); transform: rotateY(90deg); }
+.top-side { left: -1px; width: calc(100% + 2px); height: calc(var(--thick) * 100cqw + 2px); top: calc(var(--thick) * -50cqw - 1px); transform: rotateX(90deg); mask: linear-gradient(90deg, transparent, #000 4px calc(100% - 4px), transparent), linear-gradient(transparent, #000 4px calc(100% - 4px), transparent); mask-composite: intersect; } /* soft edges, or the slant looks like stairs */
+.foot { position: absolute; left: 0; top: 100%; width: 100%; height: calc(var(--thick) * 100cqw); transform-origin: 50% 0; transform: translate3d(0, 0, calc(var(--thick) * -50cqw)) rotateX(90deg); background: #060302; box-shadow: 0 1.5cqw 3cqw 1cqw #060302, 1cqw 3cqw 9cqw 2cqw rgb(6 3 2 / .7); }
+.hand .foot { display: none; }
+/* A side turned from the window goes darker, and the light slides across the print as it turns */
+.pick .front { filter: brightness(var(--bf, 1)); } .pick .spine { filter: brightness(var(--bs, 1)); } .pick .edge { filter: brightness(.62); } .pick .back { filter: brightness(.42); }
+.pick .back > * { visibility: hidden; }
+.front::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 244 226 / .085) 48%, rgb(255 244 226 / .03) 55%, transparent 66%) var(--sh, 60%) 0 / 300% 100%; mix-blend-mode: screen; }
+.hand .front::before { transition: background-position .75s; }
+
+/* Every side is a photograph of the case, made by cases/shoot.sh */
+.lex .front { background-image: url(/home/lex-front.jpg); } .lex .spine { background-image: url(/home/lex-spine.jpg); }
+.lex .back { background-image: url(/home/lex-back.jpg); } .lex .top-side { background-image: url(/home/lex-top.jpg); } .lex .edge { background-image: url(/home/lex-edge.jpg); }
+.cabin .front { background-image: url(/home/cabin-front.jpg); } .cabin .spine { background-image: url(/home/cabin-spine.jpg); }
+.cabin .back { background-image: url(/home/cabin-back.jpg); } .cabin .top-side { background-image: url(/home/cabin-top.jpg); } .cabin .edge { background-image: url(/home/cabin-edge.jpg); }
+.chess .front { background-image: url(/home/chess-front.jpg); } .chess .spine { background-image: url(/home/chess-spine.jpg); }
+.chess .back { background-image: url(/home/chess-back.jpg); } .chess .top-side { background-image: url(/home/chess-top.jpg); } .chess .edge { background-image: url(/home/chess-edge.jpg); }
+.derby .front { background-image: url(/home/derby-front.jpg); } .derby .spine { background-image: url(/home/derby-spine.jpg); }
+.derby .back { background-image: url(/home/derby-back.jpg); } .derby .top-side { background-image: url(/home/derby-top.jpg); } .derby .edge { background-image: url(/home/derby-edge.jpg); }
+.vibe .front { background-image: url(/home/vibe-front.jpg); } .vibe .spine { background-image: url(/home/vibe-spine.jpg); }
+.vibe .back { background-image: url(/home/vibe-back.jpg); } .vibe .top-side { background-image: url(/home/vibe-top.jpg); } .vibe .edge { background-image: url(/home/vibe-edge.jpg); }
+.lex .back { color: #1c1006; } .cabin .back { color: #f6d9a0; } .chess .back { color: #f3e4c4; } .derby .back { color: #dfe8ee; } .vibe .back { color: #f0e7cf; }
+.derby .go { background: #dfe8ee; color: #0a1712; } .vibe .go { background: #f0e7cf; color: #1d2616; }
+
+/* Backs */
+.back { padding: 8cqw 8cqw 7cqw; display: flex; flex-direction: column; font-size: 4.35cqw; line-height: 1.42; }
+.back h2 { font-size: 8cqw; line-height: 1.05; font-weight: 500; letter-spacing: -.02em; margin-bottom: 3.5cqw; }
+.lex .back h2 { font: 400 10cqw/1 "IM Fell Double Pica", Georgia, serif; letter-spacing: -.02em; }
+.cabin .back h2 { font: 400 9cqw/1 Caprasimo, Georgia, serif; color: #edb045; }
+.chess .back h2 { font: 400 10.5cqw/1 "Abril Fatface", Didot, serif; }
+.derby .back h2 img { display: block; height: 5.85cqw; margin: 1.2cqw 0 4.6cqw; }
+.shot { display: block; flex: none; width: 100%; height: 56cqw; margin-bottom: 8cqw; object-fit: cover; }
+.back p { text-wrap: pretty; }
+.back .end { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
+.back .go { padding: 2.6cqw 7cqw; border-radius: 1cqw; font-weight: 500; text-decoration: none; }
+.cabin .go { background: #edb045; color: #3a140a; }
+.go:hover { filter: brightness(1.1); }
+
+/* The one in your hands */
+dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: none; color: inherit; overflow: hidden; }
+dialog::backdrop { background: rgb(13 8 6 / 0); transition: background .5s; }
+dialog.up::backdrop { background: rgb(13 8 6 / .86); }
+.hand { position: absolute; left: 50%; top: 47%; perspective: 2200px; }
+.hand .case { --w: min(430px, 84vw, 56svh); left: -50%; margin-top: calc(var(--w) / -1.4); transition: transform .75s cubic-bezier(.3,.75,.2,1); }
+
+.down { position: absolute; left: 50%; bottom: max(28px, 4svh); transform: translateX(-50%); padding: 10px 18px; opacity: 0; transition: opacity .4s; text-decoration: underline 1px; text-underline-offset: 4px; }
+.up .down { opacity: 1; }
+
+/* About */
+.about { padding-top: 40px; }
+.about p { text-wrap: pretty; }
+.about p + p { margin-top: 1em; }
+
+@media (max-width: 699px) {
+  .top { padding-top: 56px; }
+  .about { padding-top: 28px; }
+  .row { margin-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { * , ::before { transition: none !important; animation: none !important; } }
+</style>
 </head>
 <body>
 <main>
-<header>
-  <h1>Logan Brand</h1>
-  <p>Product builder and new dad living in Raleigh,&nbsp;NC</p>
-  <nav aria-label="Find me">
-    <a href="https://x.com/loganmbrand" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-    <a href="https://www.linkedin.com/in/logan-brand/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
-    <a href="mailto:logan@withselium.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a>
-  </nav>
-</header>
+  <header class="top">
+    <div>
+      <h1>Logan Brand</h1>
+      <p>Product builder and new dad living in Raleigh,&nbsp;NC</p>
+      <nav aria-label="Find me">
+        <a href="https://x.com/loganmbrand" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="https://www.linkedin.com/in/logan-brand/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+        <a href="mailto:logan@withselium.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <section class="about" aria-label="About me">
+    <p>I run <a href="https://withselium.com" target="_blank" rel="noopener">Selium Solutions</a>, where I help companies build products and adopt AI. Before that, I was a product manager at Microsoft and cofounder of Spacious&nbsp;AI.</p>
+    <p>When I’m not working, I’m figuring out fatherhood alongside my incredible wife, collecting physical movies, or attempting to hit my overly ambitious reading goal for the year.</p>
+    <p>I majored in computer science and minored in film at Washington and Lee. I enjoy exploring that intersection and building fun projects with AI. Here&nbsp;are&nbsp;a&nbsp;few.</p>
+  </section>
 
-<section class="about">
-  <p class="lead">I help companies build products and adopt AI.</p>
-  <p>I run <a href="https://withselium.com" target="_blank" rel="noopener">Selium Solutions</a>, a consulting practice and product studio helping services firms unlock new leverage with&nbsp;AI.</p>
-  <p>Before that, I was a product manager at Microsoft and founder of Spacious AI.</p>
-  <p>When I'm not working, I'm figuring out fatherhood alongside my incredible wife, trying to get better at design, exploring analog aesthetics, or attempting to hit my overly ambitious reading goal for the year.</p>
-</section>
+  <div class="row"><div class="track"><div class="wood"></div><ul class="stage">
+    <li><div class="pick"><button class="take" type="button" aria-label="Lex Through Time"></button><div class="cast"></div><div class="case lex"><div class="box">
+      <div class="front"></div><div class="spine"></div><div class="edge"></div><div class="top-side"></div><div class="foot"></div>
+      <div class="back">
+        <img class="shot" src="/home/fall.jpg" alt="North Main Street in the fall of 1910">
+        <h2>Lex Through Time</h2>
+        <p>Walk through Lexington, Virginia in any year since 1778.</p>
+        <p class="end">Coming soon</p>
+      </div>
+    </div></div></div></li>
 
-<section class="projects">
-<h2>Projects</h2>
-<ul>
-  <li><h3>Lex Through Time</h3><p>Walk through Lexington, Virginia in any year since 1778. Coming soon.</p></li>
-  <li><h3><a href="/cozycabin/">Cozy Cabin</a></h3><p>A snowy Christmas morning by the fire. <a class="credits" href="/cozycabin/credits/">Sound credits</a></p></li>
-  <li><h3><a href="/stripefeecalculator/">Stripe Fee Calculator</a></h3><p>Calculate how much to invoice to hit your target net amount.</p></li>
-  <li><h3>Vibe Break</h3><p>A moment of zen while AI thinks.</p></li>
-  <li><h3><a href="/tbpn404/">TBPN 404</a></h3><p>An unofficial TBPN fan game. Ride, smash the gong and take your startup public. <a class="credits" href="/tbpn404/credits/">Sound credits</a></p></li>
-</ul>
-</section>
+    <li><div class="pick"><button class="take" type="button" aria-label="Cozy Cabin"></button><div class="cast"></div><div class="case cabin"><div class="box">
+      <div class="front"></div><div class="spine"></div><div class="edge"></div><div class="top-side"></div><div class="foot"></div>
+      <div class="back">
+        <img class="shot" src="/home/sill.jpg" alt="A mug and an old radio on the sill, with snow outside">
+        <h2>Cozy Cabin</h2>
+        <p>A snowy Christmas morning by the fire.</p>
+        <p class="end"><a class="go" href="/cozycabin/">Open</a><a href="/cozycabin/credits/">Sound credits</a></p>
+      </div>
+    </div></div></div></li>
 
-<section class="list">
-<h2>Books</h2>
-<ul>
-  <li><b>Influence</b><span>Robert Cialdini</span></li>
-  <li><b>Design of Everyday Things</b><span>Don Norman</span></li>
-  <li><b>Creativity, Inc.</b><span>Ed Catmull</span></li>
-</ul>
-</section>
+    <li><div class="pick"><button class="take" type="button" aria-label="Sunday Chess"></button><div class="cast"></div><div class="case chess"><div class="box">
+      <div class="front"></div><div class="spine"></div><div class="edge"></div><div class="top-side"></div><div class="foot"></div>
+      <div class="back">
+        <img class="shot" src="/home/study.jpg" alt="A marble chessboard on a dark wood table, with sunlight falling across it">
+        <h2>Sunday Chess</h2>
+        <p>Modern online chess loses so much of the character of playing on physical boards. This is my attempt to restore a fraction of&nbsp;that.</p>
+        <p class="end">Coming soon</p>
+      </div>
+    </div></div></div></li>
 
-<section class="list">
-<h2>Things I&#x27;m loving</h2>
-<ul>
-  <li><b>Every and How I AI</b><span>How I stay ahead on AI</span></li>
-  <li><b>Collecting physical movies</b><span>Reminds me of my childhood</span></li>
-  <li><b>Flora AI</b><span>Just so fun to play with</span></li>
-  <li><b>Interface Craft</b><span>Josh Puckett is the goat</span></li>
-</ul>
-</section>
+    <li><div class="pick"><button class="take" type="button" aria-label="TBPN 404"></button><div class="cast"></div><div class="case derby"><div class="box">
+      <div class="front"></div><div class="spine"></div><div class="edge"></div><div class="top-side"></div><div class="foot"></div>
+      <div class="back">
+        <img class="shot" src="/home/run.jpg" alt="A host in a suit riding a horse past the TBPN Ultradome">
+        <h2><img src="/home/tbpn-name.png" alt="TBPN 404"></h2>
+        <p>An unofficial TBPN fan game. Ride, smash the gong and take your startup public.</p>
+        <p class="end"><a class="go" href="/tbpn404/">Play</a><a href="/tbpn404/credits/">Sound credits</a></p>
+      </div>
+    </div></div></div></li>
 
-<section class="list">
-<h2>Quotes</h2>
-<ul>
-  <li><b>“Any sufficiently advanced technology is indistinguishable from magic.”</b><span>Arthur C. Clarke</span></li>
-  <li><b>“If a man knows not to which port he sails, no wind is favorable.”</b><span>Seneca</span></li>
-  <li><b>“The best way to predict the future is to invent it.”</b><span>Alan Kay</span></li>
-  <li><b>“In my walks, every man I meet is my superior in some way, and in that I learn from him.”</b><span>Ralph Waldo Emerson</span></li>
-</ul>
-</section>
+    <li><div class="pick"><button class="take" type="button" aria-label="Vibe Break"></button><div class="cast"></div><div class="case vibe"><div class="box">
+      <div class="front"></div><div class="spine"></div><div class="edge"></div><div class="top-side"></div><div class="foot"></div>
+      <div class="back">
+        <video class="shot" src="/home/vibe-break-loop.mp4" poster="/home/vibe-still.jpg" muted loop playsinline preload="none" aria-label="A circle breathes slowly in the corner of ChatGPT while it thinks"></video>
+        <h2>Vibe Break</h2>
+        <p>A moment of zen while AI thinks.</p>
+        <p class="end"><a class="go" href="/home/vibe-break.mp4">Watch</a></p>
+      </div>
+    </div></div></div></li>
+  </ul></div></div>
+
 </main>
+
+<dialog aria-label="Project"><div class="hand"></div><button class="down" type="button">Close</button></dialog>
+
+<script>
+const dialog = document.querySelector("dialog"), hand = dialog.querySelector(".hand");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let from = null, held = null, turned = false;
+
+// Where the case on the shelf sits, seen from where the one in your hands will be.
+function shelf() {
+  const a = from.getBoundingClientRect(), w = held.offsetWidth, h = held.offsetHeight;
+  const x = a.left + a.width / 2 - innerWidth / 2, y = a.top + a.height / 2 - innerHeight * .47;
+  return `translate(${x}px, ${y}px) scale(${a.width / w}) rotateY(0deg)`;
+}
+function show() {
+  held.style.transform = `rotateY(${turned ? 180 : 0}deg)`;
+  held.style.setProperty("--sh", turned ? "8%" : "60%");
+  held.querySelector(".back").inert = !turned;
+}
+function pickUp(spot) {
+  from = spot; turned = true;
+  held = spot.querySelector(".case").cloneNode(true);
+  hand.replaceChildren(held);
+  dialog.showModal();
+  held.style.transition = "none";
+  held.style.transform = shelf();
+  held.offsetWidth;
+  held.style.transition = "";
+  spot.classList.add("out");
+  dialog.classList.add("up");
+  show();
+  held.querySelector(".go")?.focus({ preventScroll: true, focusVisible: false });
+  const film = held.querySelector("video");
+  if (film && !calm) { film.muted = true; film.play().catch(() => {}); }
+}
+function putBack() {
+  if (!held) return;
+  const spot = from;
+  held.querySelector("video")?.pause();
+  dialog.classList.remove("up");
+  held.style.transform = shelf();
+  held = null;
+  setTimeout(() => { dialog.close(); spot.classList.remove("out"); spot.querySelector(".take").focus({ preventScroll: true, focusVisible: false }); }, calm ? 0 : 640);
+}
+// The shelf. Some cases face you, the rest stand spine out, and scrolling sideways turns them.
+const row = document.querySelector(".row"), track = row.querySelector(".track"), stage = row.querySelector(".stage");
+const items = [...stage.querySelectorAll("li:not([role])")], THICK = .19;
+const lean = [-1.5, 1, -.7, 1.3, -1.1]; // nobody lines them up perfectly
+let facing, last, step, wide, big, small, goal = 0;
+
+function size() {
+  const W = row.clientWidth, H = innerHeight, now = step ? row.scrollLeft / step : 0;
+  facing = W < 700 ? 1 : 3;
+  last = items.length - facing;
+  big = W < 700 ? 22 : 36; small = W < 700 ? 9 : 14;
+  const room = Math.min(1480, W - 88) - (facing - 1) * big - (last - 1) * small - (big + small) / 2;
+  wide = Math.round(Math.min(facing === 1 ? W * .66 : room / (facing + last * THICK), Math.max(230, (H - 260) * .608)));
+  step = Math.round(wide * .9);
+  stage.style.width = W + "px"; stage.style.height = wide / .7 + "px"; document.body.style.setProperty("--cw", wide + "px"); row.querySelector(".wood").style.width = W + "px";
+  track.style.width = W + last * step + "px";
+  track.querySelectorAll("i").forEach((e) => e.remove());
+  for (let i = 0; i <= last; i++) { const e = document.createElement("i"); e.style.left = i * step + "px"; track.append(e); }
+  goal = Math.min(last, Math.round(now));
+  row.scrollLeft = goal * step;
+  lay();
+}
+function lay() {
+  const p = Math.max(0, Math.min(last, row.scrollLeft / step)), T = wide * THICK;
+  const turned = items.map((_, i) => Math.max(0, Math.min(1, i < p ? p - i : i - p - facing + 1)));
+  const slots = turned.map((t) => { const a = t * Math.PI / 2; return wide * Math.cos(a) + T * Math.sin(a); });
+  const lefts = []; let x = 0;
+  slots.forEach((w, i) => { lefts.push(x); x += w + (i < slots.length - 1 ? big + (small - big) * (turned[i] + turned[i + 1]) / 2 : 0); });
+  let shift = (row.clientWidth - x) / 2;
+  if (facing === 1) { // on a phone the one facing you stays in the middle
+    const mid = (i) => lefts[i] + slots[i] / 2, a = Math.floor(p), b = Math.ceil(p);
+    shift = row.clientWidth / 2 - (mid(a) + (mid(b) - mid(a)) * (p - a));
+  }
+  items.forEach((li, i) => {
+    const yaw = turned[i] * 90 + lean[i], a = yaw * Math.PI / 180, sin = Math.sin(a), cos = Math.cos(a);
+    li.style.width = slots[i] + "px";
+    li.style.transform = `translateX(${lefts[i] + shift}px)`;
+    li.style.setProperty("--a", yaw + "deg");
+    li.style.setProperty("--z", -(wide / 2 * Math.abs(sin) + T / 2 * Math.abs(cos)) + "px");
+    li.style.setProperty("--bf", Math.min(1, .34 + .66 * Math.max(0, (.7 * cos - .5 * sin) / .7)).toFixed(3));
+    li.style.setProperty("--bs", (.4 + .6 * Math.min(1, Math.abs(sin) * 2)).toFixed(3));
+    li.style.setProperty("--sh", (60 - 52 * turned[i] + lean[i] * 5).toFixed(1) + "%");
+    li.classList.toggle("aside", turned[i] > .5);
+  });
+}
+function go(p) {
+  goal = Math.max(0, Math.min(last, p));
+  row.scrollTo({ left: goal * step, behavior: calm ? "auto" : "smooth" });
+}
+const reach = (i) => i < goal ? i : i > goal + facing - 1 ? i - facing + 1 : goal; // the least turning that brings it round
+let slid = 0;
+row.addEventListener("scroll", () => { slid = performance.now(); row.classList.add("moving"); lay(); }, { passive: true });
+row.addEventListener("pointermove", (e) => { if ((e.movementX || e.movementY) && !drag && performance.now() - slid > 150) row.classList.remove("moving"); });
+row.addEventListener("scrollend", () => { if (!drag) goal = Math.round(row.scrollLeft / step); });
+addEventListener("resize", size);
+
+// The outline is for people moving around with the keyboard. Esc alone doesn't count.
+addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key.startsWith("Arrow")) document.body.classList.add("keys"); });
+addEventListener("pointerdown", () => document.body.classList.remove("keys"));
+
+let drag = null, dragged = false;
+row.addEventListener("pointerdown", (e) => { dragged = false; if (e.pointerType === "mouse" && e.button === 0) drag = { x: e.clientX, from: row.scrollLeft }; });
+addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (!dragged && Math.abs(dx) < 6) return;
+  dragged = true; row.classList.add("dragging"); row.scrollLeft = drag.from - dx;
+});
+const drop = () => {
+  if (!drag) return;
+  const moved = (row.scrollLeft - drag.from) / step, start = Math.round(drag.from / step);
+  drag = null;
+  if (!dragged) return;
+  // A short pull is enough to turn the next one
+  go(start + (Math.abs(moved) < .2 ? 0 : Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved)))));
+  setTimeout(() => row.classList.remove("dragging"), calm ? 0 : 450);
+};
+addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+row.addEventListener("dragstart", (e) => e.preventDefault());
+row.addEventListener("keydown", (e) => {
+  const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+  if (!d) return;
+  e.preventDefault(); go(goal + d);
+});
+items.forEach((li, i) => {
+  const spot = li.querySelector(".pick"), take = li.querySelector(".take");
+  li.querySelector(".back").inert = true;
+  take.addEventListener("focus", () => { if (take.matches(":focus-visible")) go(reach(i)); });
+  take.addEventListener("click", () => {
+    if (dragged) { dragged = false; return; }
+    if (li.classList.contains("aside")) go(reach(i)); else pickUp(spot);
+  });
+});
+size();
+// The shelf shows up whole, not one picture at a time
+const looks = [getComputedStyle(row.querySelector(".wood"), "::before"), ...[...stage.querySelectorAll(".front, .spine, .edge, .top-side")].map((e) => getComputedStyle(e))];
+const needed = looks.map((l) => /url\("(.+?)"\)/.exec(l.backgroundImage)?.[1]).filter(Boolean);
+row.classList.add("wait");
+Promise.race([
+  Promise.all(needed.map((url) => { const p = new Image(); p.src = url; return p.decode().catch(() => {}); })),
+  new Promise((done) => setTimeout(done, 5000)),
+]).then(() => row.classList.remove("wait"));
+dialog.addEventListener("cancel", (e) => { e.preventDefault(); putBack(); });
+dialog.addEventListener("click", (e) => {
+  if (!held || e.target.closest("a")) return;
+  // Goes by where the case is, not what was hit, since a case halfway round is too thin to hit.
+  const on = Math.abs(e.clientX - innerWidth / 2) < held.offsetWidth / 2 && Math.abs(e.clientY - innerHeight * .47) < held.offsetHeight / 2;
+  if (on) { turned = !turned; show(); } else putBack();
+});
+</script>
 </body>
 </html>
