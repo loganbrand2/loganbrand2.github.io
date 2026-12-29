@@ -24,7 +24,7 @@
   function lay() { slim = mute || (finger.matches && Math.min(wide, tall) < 600); root.classList.toggle('slim', slim); }
   function stand(s) {
     const u = Math.max(least, k0) * s, q = u / DRAWN, X = x => (x * s - base[0]) * k0, Y = z => (base[1] - EYES - (z - EYES) * s) * k0, [l, t, r] = PLACES.radio, half = (slim ? .223 : .172) * u, high = (slim ? .066 : .105) * u;
-    const x = between(X((l + r) / 2), half + 9, Math.max(half + 9, wide - half - (lying ? 9 : 80))), y = Math.min(Y(-.034), tall - high - 8); el('bar').style.transform = `translate(${(x - (.4716 - .28) * DRAWN * q).toFixed(1)}px, ${(y - (-.020 + .034) * DRAWN * q).toFixed(1)}px) scale(${q.toFixed(5)})`;
+    const x = between(X((l + r) / 2), half + 9, Math.max(half + 9, wide - half - (lying ? (el('full').hidden ? 9 : 62) : 80))), y = Math.min(Y(-.034), tall - high - 8); el('bar').style.transform = `translate(${(x - (.4716 - .28) * DRAWN * q).toFixed(1)}px, ${(y - (-.020 + .034) * DRAWN * q).toFixed(1)}px) scale(${q.toFixed(5)})`;
     const m = Math.max(30, .05 * k0); zone[0] = Math.min(X(l), x - half) - m; zone[1] = Math.min(Y(t + .03), y) - m; zone[2] = Math.max(X(r), x + half) + m; zone[3] = y + high + m;        // the area around the radio where the controls come up
   }
   addEventListener('resize', fit);
@@ -128,7 +128,8 @@
   const sound = (id, gain) => ({ sound: el(id), level: 0, gain, step: 0 });
   let loud = .7, heard = false; const knob = () => Math.pow(loud, 1.7);                 // the radio's volume. bent so that even steps on the knob sound even
   const fire = { on: false }, outside = { on: false }, air = window.cabinSounds || null, radio = Object.assign(sound('radio-sound', knob), { on: false }), hiss = sound('static', () => knob() * .55), turnSound = sound('knob', () => .5);
-  const apply = s => { s.sound.volume = between(s.level * s.gain(), 0, 1); }, start = s => { const p = s.sound.play(); if (p) p.catch(() => {}); return p; };
+  let muted = false, hush = 1, hushing = 0;
+  const apply = s => { s.sound.volume = between(s.level * s.gain() * hush, 0, 1); }, start = s => { const p = s.sound.play(); if (p) p.catch(() => {}); return p; };
   function ease(s, to, secs, then) {
     clearInterval(s.step); const a = s.level, t0 = performance.now();
     const go = () => { const k = secs ? Math.min(1, (performance.now() - t0) / 1000 / secs) : 1; s.level = a + (to - a) * k; apply(s); if (k === 1) { clearInterval(s.step); if (then) then(); } };
@@ -154,16 +155,16 @@
     if (hand && !s.paused) ease(radio, 0, .4, load); else { radio.level = 0; apply(radio); load(); }
   }
   function flip(by = 0) {                          // the switch
-    radio.on = !radio.on; changed = performance.now(); once(turnSound); crackle(); if (radio.on) tune(by, false); else { turn++; busy = false; dial(); [radio, hiss].forEach(s => ease(s, 0, .12, () => { if (!radio.on) s.sound.pause(); })); } say();
+    if (!radio.on) silence(false); radio.on = !radio.on; changed = performance.now(); once(turnSound); crackle(); if (radio.on) tune(by, false); else { turn++; busy = false; dial(); [radio, hiss].forEach(s => ease(s, 0, .12, () => { if (!radio.on) s.sound.pause(); })); } say();
   }
   const skip = by => { if (!radio.on) flip(by); else tune(by, true); };
-  function turnTo(v) { loud = between(v, 0, 1); [radio, hiss].forEach(apply); const n = Math.round(loud * 100), k = el('level'); k.setAttribute('aria-valuenow', n); k.setAttribute('aria-valuetext', n + ' percent'); el('cap').style.transform = `translateX(${(loud * 246.7).toFixed(1)}px)`; el('far').setAttribute('width', (30.4 + loud * 246.7).toFixed(1)); }
+  function turnTo(v) { if (v > loud) silence(false); loud = between(v, 0, 1); [radio, hiss].forEach(apply); const n = Math.round(loud * 100), k = el('level'); k.setAttribute('aria-valuenow', n); k.setAttribute('aria-valuetext', n + ' percent'); el('cap').style.transform = `translateX(${(loud * 246.7).toFixed(1)}px)`; el('far').setAttribute('width', (30.4 + loud * 246.7).toFixed(1)); }
   const name = (b, t) => { if (b.getAttribute('aria-label') !== t) b.setAttribute('aria-label', t); };
   function say() {
     root.classList.toggle('lit', lit); root.classList.toggle('playing', radio.on); name(el('fire'), lit ? 'Put out the fire' : 'Light the fire'); name(el('radio'), radio.on ? 'Turn off the radio' : 'Turn on the radio'); tell();
     try { navigator.mediaSession.playbackState = radio.on ? 'playing' : 'none'; } catch (e) { /* not every browser has it */ }
   }
-  function tell() { const b = icons.querySelector('button:hover, button:focus-visible'); if (b) { el('tell').textContent = b.getAttribute('aria-label'); el('tell').style.left = b.offsetLeft + 10 + 'px'; } }        // the two small pictures in the corner say what they do when you're on them
+  function tell() { const b = icons.querySelector('button:hover, button:focus-visible'); if (b) { el('tell').textContent = b.getAttribute('aria-label'); const t = el('tell').style, last = b.id === 'full'; t.left = last ? 'auto' : b.offsetLeft + 10 + 'px'; t.right = last ? '10px' : 'auto'; } }        // the small pictures in the corners say what they do when you're on them
 
   // The controls come up when you're near the radio, and go when you leave or sit still
   let near_ = 0, hand = false; const shows = () => root.classList.contains('near'), leave = ms => { clearTimeout(near_); near_ = setTimeout(() => { if (hand) return leave(600); root.classList.remove('near'); }, ms); }, come = ms => { root.classList.add('near'); leave(ms); };
@@ -172,10 +173,19 @@
   controls.addEventListener('pointerdown', () => come(6000)); controls.addEventListener('keydown', () => { if (shows()) come(6000); });
   function shown_() { icons.classList.add('up'); if (root.classList.contains('touch')) come(7500); }           // a phone has no cursor to come near with, so there they show themselves once at the start, and after that when the radio is tapped
 
-  // You hear the morning outside as soon as the browser allows it. Some let a page make sound from the start. The rest wait for the first touch, anywhere at all, and then a small speaker sits in the corner until there is one. None of this lights the fire. Only the flame in the corner and the matches do that.
-  function hear() { if (heard) return; heard = true; crackle(); }
+  // You hear the morning outside as soon as the browser allows it. Some let a page make sound from the start. The rest wait for the first touch, anywhere at all, and until then the speaker in the corner is crossed out. None of this lights the fire. Only the flame in the corner and the matches do that.
+  function hear() { if (heard) return; heard = true; crackle(); ear(); }
   function touch() { if (heard && !(air && air.held)) return; nudge(); if (air) air.wake(); turnSound.sound.preload = 'auto'; hear(); }
-  if (air) { let gone = 0; const muted = () => { if (gone || !air.held) return; el('hear').hidden = false; tell(); }; air.playing = () => { hear(); if (gone) return; gone = 1; const b = el('hear'); if (b.hidden) return; b.classList.add('on'); setTimeout(() => { b.classList.add('off'); setTimeout(() => { if (document.activeElement === b) b.blur(); b.hidden = true; }, 700); }, 1100); }; addEventListener('load', () => setTimeout(muted, 1300)); document.addEventListener('visibilitychange', () => document.hidden || setTimeout(muted, 900)); }
+  if (air) air.playing = () => { hear(); ear(); };
+  // The speaker is always there with the flame. It's crossed out while there's nothing to hear, and pressing it turns everything off or on, the fire, the snow and the radio. Everything goes on underneath, so it comes back where it would have been
+  const audible = () => !muted && heard && !(air && air.held); let before_ = null;
+  function ear() { const b = el('hear'), on = audible(); b.classList.toggle('on', on); name(b, on ? 'Mute the sound' : 'Turn on the sound'); tell(); }
+  function silence(yes) {
+    if (yes === muted) return; muted = yes; if (air) air.mute(yes); const all = [radio, hiss, turnSound], a = hush, t0 = performance.now(); if (!yes) all.forEach(s => { s.sound.muted = false; });
+    const go = () => { const k = Math.min(1, (performance.now() - t0) / 250); hush = a + ((yes ? 0 : 1) - a) * k; all.forEach(apply); if (k === 1) { clearInterval(hushing); if (yes) all.forEach(s => { s.sound.muted = true; }); } }; clearInterval(hushing); hushing = setInterval(go, 30); go(); ear();
+  }
+  ['pointerdown', 'keydown'].forEach(n => addEventListener(n, e => { if (!e.repeat) before_ = audible(); }, { capture: true, passive: true }));       // the press itself may be the first touch, which starts the sound, so what counts is whether it was on before that
+  el('hear').addEventListener('click', () => { const was = before_ === null ? audible() : before_; before_ = null; if (was) silence(true); else { silence(false); touch(); } }); addEventListener('click', () => { before_ = null; });
   const again = () => { if (heard && !document.hidden && air) air.wake(); }; ['pointerup', 'click', 'keyup'].forEach(n => addEventListener(n, again, { passive: true }));      // an iPhone only lets sound start once the finger has lifted
   ['pointerdown', 'keydown'].forEach(n => addEventListener(n, touch, { capture: true, passive: true })); addEventListener('pointerdown', nudge, { passive: true });
   const tend = () => { touch(); if (performance.now() - turned > (lit ? 2000 : 450)) light(!lit); };            // a double click counts once, and pressing again before it has caught doesn't put it back out
@@ -207,7 +217,7 @@
     if (air) air.rest(document.hidden); if (document.hidden) return; awake(); nudge(); if (radio.on && radio.sound.paused && !busy) start(radio);
   });
 
-  // The two small pictures step out of the way when nobody is reaching for anything. They wait until the fire has been lit once, because nothing else says how
+  // The small pictures step out of the way when nobody is reaching for anything. They wait until the fire has been lit once, because nothing else says how
   let timer = 0; const born = performance.now();                       // everyone gets a good while to see them first
   function wake(e) { root.classList.remove('rest'); clearTimeout(timer); timer = setTimeout(() => { if (tended) root.classList.add('rest'); }, Math.max(e ? 4000 : 16000, 19000 - (performance.now() - born))); }
   addEventListener('pointerdown', () => { slept = root.classList.contains('rest') && !icons.contains(document.activeElement); }, { capture: true, passive: true });
@@ -215,5 +225,5 @@
   ['pointerover', 'focusin'].forEach(n => icons.addEventListener(n, tell));
   document.addEventListener('click', e => { if (e.detail && document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });   // a click shouldn't pin them open; the keyboard still can
   ['pointermove', 'pointerdown', 'keydown', 'focusin'].forEach(n => addEventListener(n, wake, { passive: true })); wake();
-  window.cabin = { wind, air_, flames, fire, outside, air, radio, hiss, turnSound, fit, skip, flip, turnTo, zone, SONGS, get lying() { return lying; }, get busy() { return busy; }, get slim() { return slim; }, get shows() { return shows(); }, see, base, eye, light, REELS, paint: () => paint(performance.now()), hurry: s => { turned -= s * 1000; began -= s; }, get view() { return view; }, get ready() { return ready; }, get fine() { return fine; }, get sharp() { return sharp; }, get song() { return SONGS[at][0]; }, get loud() { return loud; }, get point() { return point; }, get lit() { return lit; }, get heat() { return heat; }, get blur() { return blur; }, get beat() { return beat; }, set heat(v) { heat = v; }, get near() { return near; } };
+  window.cabin = { silence, get muted() { return muted; }, wind, air_, flames, fire, outside, air, radio, hiss, turnSound, fit, skip, flip, turnTo, zone, SONGS, get lying() { return lying; }, get busy() { return busy; }, get slim() { return slim; }, get shows() { return shows(); }, see, base, eye, light, REELS, paint: () => paint(performance.now()), hurry: s => { turned -= s * 1000; began -= s; }, get view() { return view; }, get ready() { return ready; }, get fine() { return fine; }, get sharp() { return sharp; }, get song() { return SONGS[at][0]; }, get loud() { return loud; }, get point() { return point; }, get lit() { return lit; }, get heat() { return heat; }, get blur() { return blur; }, get beat() { return beat; }, set heat(v) { heat = v; }, get near() { return near; } };
 })();

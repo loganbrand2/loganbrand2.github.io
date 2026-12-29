@@ -69,14 +69,14 @@
   #level { left: 194.4px; top: 136.8px; width: 307.2px; height: 148.8px; } #level #cap { left: 1.4px; top: 17.3px; width: 58px; height: 90px; background-position: -772px -270px; }
   /*end controls*/
 
-  /* the fire and the full screen, small, in the corner */
-  #icons { position: fixed; left: calc(10px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; opacity: 0; transition: opacity 1.4s ease; }
-  #icons.up { opacity: 1; } .lying #icons { left: calc(10px + env(safe-area-inset-top)); bottom: 8px; }
-  #icons button { position: relative; appearance: none; border: 0; margin: 0; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; background: none; color: inherit; font: inherit; cursor: pointer; }
-  #icons button[hidden] { display: none; }
+  /* small, in the corners. the fire and the sound on the left, full screen by itself on the right */
+  #icons { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+  #icons.up { opacity: 1; } .lying #icons { left: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-bottom)); bottom: 8px; }
+  #icons button { position: relative; appearance: none; border: 0; margin: 0; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; background: none; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; }
+  #icons button[hidden] { display: none; } #icons #full { margin-left: auto; }
   #icons svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .82; transition: opacity .2s ease, fill .6s ease, stroke .6s ease; filter: drop-shadow(0 0 3px rgba(4, 2, 1, .8)) drop-shadow(0 0 9px rgba(4, 2, 1, .6)); }
   .lit #fire svg { fill: rgba(255, 150, 56, .92); stroke: #ffc27a; opacity: 1; }
-  #hear { transition: opacity .6s ease; } #hear.off { opacity: 0; pointer-events: none; } #hear path { transition: opacity .25s ease; } #hear .waves, #hear.on .mute { opacity: 0; } #hear.on .waves { opacity: 1; }
+  #hear path { transition: opacity .25s ease; } #hear .waves, #hear.on .mute { opacity: 0; } #hear.on .waves { opacity: 1; }
   .full #full .out, #full .in { display: none; } .full #full .in { display: block; }
   #tell { position: absolute; left: 10px; bottom: 44px; white-space: nowrap; font-size: 16px; opacity: 0; transition: opacity .2s ease; pointer-events: none; text-shadow: 0 0 3px var(--under), 0 0 14px var(--under), 0 1px 24px var(--under); }
   #icons button:focus-visible { outline: 2px solid var(--cream); outline-offset: -4px; border-radius: 8px; } #icons button:focus-visible svg { opacity: 1; }
@@ -116,8 +116,8 @@
 </div>
 <div id="icons">
   <button id="fire" type="button" aria-label="Light the fire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.4 2.6c.5 3.3 5.9 6 5.9 11.9a6.3 6.3 0 0 1-6.3 6.6 6.3 6.3 0 0 1-6.3-6.5c0-2.6 1.4-4.4 2.6-5.7.2 1.6.9 2.7 2 3.2-.5-3.7.4-7.2 2.1-9.5z"/></svg></button>
+  <button id="hear" type="button" aria-label="Turn on the sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 9.4v5.2h3.4l4.9 4V5.4l-4.9 4z"/><path class="mute" d="M16 9.6l4.8 4.8M20.8 9.6L16 14.4"/><path class="waves" d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg></button>
   <button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
-  <button id="hear" type="button" aria-label="Turn on the sound" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 9.4v5.2h3.4l4.9 4V5.4l-4.9 4z"/><path class="mute" d="M16 9.6l4.8 4.8M20.8 9.6L16 14.4"/><path class="waves" d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg></button>
   <span id="tell" aria-hidden="true"></span>
 </div>
 </div>
