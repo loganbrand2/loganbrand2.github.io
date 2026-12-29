@@ -96,7 +96,6 @@ nav svg { display: block; width: 18px; height: 18px; }
 .pick .front { filter: brightness(var(--bf, 1)); } .pick .spine { filter: brightness(var(--bs, 1)); } .pick .edge { filter: brightness(.62); } .pick .back { filter: brightness(.42); }
 .pick .back > * { visibility: hidden; }
 .front::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 244 226 / .085) 48%, rgb(255 244 226 / .03) 55%, transparent 66%) var(--sh, 60%) 0 / 300% 100%; mix-blend-mode: screen; }
-.hand .front::before { transition: background-position .75s; }
 
 /* Every side is a photograph of the case, made by cases/shoot.sh */
 .lex .front { background-image: url(/home/lex-front.jpg?5825043c); } .lex .spine { background-image: url(/home/lex-spine.jpg?d73ad355); }
@@ -104,12 +103,12 @@ nav svg { display: block; width: 18px; height: 18px; }
 .cabin .front { background-image: url(/home/cabin-front.jpg?4e7b74d5); } .cabin .spine { background-image: url(/home/cabin-spine.jpg?13465081); }
 .cabin .back { background-image: url(/home/cabin-back.jpg?3b96adc7); } .cabin .top-side { background-image: url(/home/cabin-top.jpg?3abf7352); } .cabin .edge { background-image: url(/home/cabin-edge.jpg?49b0dc08); }
 .chess .front { background-image: url(/home/chess-front.jpg?f07722ba); } .chess .spine { background-image: url(/home/chess-spine.jpg?7963d96e); }
-.chess .back { background-image: url(/home/chess-back.jpg?452c89fa); } .chess .top-side { background-image: url(/home/chess-top.jpg?012a8356); } .chess .edge { background-image: url(/home/chess-edge.jpg?1d5d92fe); }
+.chess .back { background-image: url(/home/chess-back.jpg?55153215); } .chess .top-side { background-image: url(/home/chess-top.jpg?039a1873); } .chess .edge { background-image: url(/home/chess-edge.jpg?2a782ad4); }
 .derby .front { background-image: url(/home/derby-front.jpg?cc21bf37); } .derby .spine { background-image: url(/home/derby-spine.jpg?408eae31); }
 .derby .back { background-image: url(/home/derby-back.jpg?649eafee); } .derby .top-side { background-image: url(/home/derby-top.jpg?e2da906f); } .derby .edge { background-image: url(/home/derby-edge.jpg?21084baa); }
 .vibe .front { background-image: url(/home/vibe-front.jpg?d3cd5136); } .vibe .spine { background-image: url(/home/vibe-spine.jpg?e7882c5d); }
 .vibe .back { background-image: url(/home/vibe-back.jpg?409aa5b2); } .vibe .top-side { background-image: url(/home/vibe-top.jpg?f643177e); } .vibe .edge { background-image: url(/home/vibe-edge.jpg?602dd79b); }
-.lex .back { color: #1c1006; } .cabin .back { color: #f6d9a0; } .chess .back { color: #f3e4c4; } .derby .back { color: #dfe8ee; } .vibe .back { color: #f0e7cf; }
+.lex .back { color: #1c1006; } .cabin .back { color: #f6d9a0; } .chess .back { color: #fff2d4; } .derby .back { color: #dfe8ee; } .vibe .back { color: #f0e7cf; }
 .derby .go { background: #dfe8ee; color: #0a1712; } .vibe .go { background: #f0e7cf; color: #1d2616; }
 
 /* Backs */
@@ -130,11 +129,17 @@ nav svg { display: block; width: 18px; height: 18px; }
 dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: none; color: inherit; overflow: hidden; }
 dialog::backdrop { background: rgb(13 8 6 / 0); transition: background .5s; }
 dialog.up::backdrop { background: rgb(13 8 6 / .86); }
-.hand { position: absolute; left: 50%; top: 47%; perspective: 2200px; }
-.hand .case { --w: min(430px, 84vw, 56svh); left: -50%; margin-top: calc(var(--w) / -1.4); transition: transform .75s cubic-bezier(.3,.75,.2,1); }
+.hand { position: absolute; left: 50%; top: 50%; perspective: 2200px; perspective-origin: 50% 0; }
+.hand .case { --w: min(430px, 84vw, 56svh); left: -50%; margin-top: calc(var(--w) / -1.4); cursor: grab; }
+dialog { outline: 0; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+dialog.turning, .turning * { cursor: grabbing !important; }
+/* As it turns, a side facing away from the light gets darker and the shine slides across it. pose() sets how much. */
+.hand :is(.front, .back, .spine, .edge)::after { content: ""; position: absolute; inset: 0; background: #0b0403; opacity: var(--dark, 0); pointer-events: none; }
+.hand :is(.front, .back, .spine, .edge)::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 244 226 / .30) 48%, rgb(255 244 226 / .11) 55%, transparent 66%) var(--sh, 60%) 0 / 300% 100%; mix-blend-mode: screen; opacity: var(--shine, 0); pointer-events: none; }
 
-.down { position: absolute; left: 50%; bottom: max(28px, 4svh); transform: translateX(-50%); padding: 10px 18px; opacity: 0; transition: opacity .4s; text-decoration: underline 1px; text-underline-offset: 4px; }
-.up .down { opacity: 1; }
+/* Tapping beside the case or pressing Esc puts it back. This is for a keyboard or a screen reader, and shows only when someone tabs to it. */
+.down { position: absolute; left: 50%; bottom: max(28px, 4svh); transform: translateX(-50%); padding: 10px 18px; text-decoration: underline 1px; text-underline-offset: 4px; }
+body:not(.keys) .down, .down:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 
 /* About */
 .about { padding-top: 40px; }
@@ -227,44 +232,122 @@ dialog.up::backdrop { background: rgb(13 8 6 / .86); }
 <script>
 const dialog = document.querySelector("dialog"), hand = dialog.querySelector(".hand");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let from = null, held = null, turned = false;
 
-// Where the case on the shelf sits, seen from where the one in your hands will be.
-function shelf() {
-  const a = from.getBoundingClientRect(), w = held.offsetWidth, h = held.offsetHeight;
-  const x = a.left + a.width / 2 - innerWidth / 2, y = a.top + a.height / 2 - innerHeight * .47;
-  return `translate(${x}px, ${y}px) scale(${a.width / w}) rotateY(0deg)`;
+// The case in your hands. It turns around its own middle as far as you pull it, and keeps going if you let go while it's moving.
+// angle is in degrees, 0 is the front and 180 the back. speed is degrees a millisecond. lift is 0 on the shelf and 1 in your hands.
+let from = null, held = null, faces = [], spot = null, leaving = false;
+let angle = 0, speed = 0, lift = 0, turn = null, fly = null, grab = null, frame = 0, ended = {};
+const side = (a, by = 180) => Math.round(a / by) * by, between = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function pose() {
+  const k = 1 - lift;
+  held.style.transform = `translate(${spot.x * k}px, ${spot.y * k}px) scale(${1 + (spot.s - 1) * k}) rotateY(${angle}deg)`;
+  for (const [e, at] of faces) {
+    const a = ((angle + at) % 360 + 540) % 360 - 180, r = a * Math.PI / 180, away = Math.abs(Math.sin(r));
+    if (Math.abs(a) > 100) continue;
+    e.style.setProperty("--dark", between(.62 * (1 - Math.max(0, Math.cos(r + .5)) / Math.cos(.5)), 0, 1).toFixed(3));
+    e.style.setProperty("--sh", (60 - a * .6).toFixed(1) + "%");
+    e.style.setProperty("--shine", (at ? away : .28 + .72 * away).toFixed(3));
+  }
 }
-function show() {
-  held.style.transform = `rotateY(${turned ? 180 : 0}deg)`;
-  held.style.setProperty("--sh", turned ? "8%" : "60%");
-  held.querySelector(".back").inert = !turned;
+function rest(a) { // still, on the front or the back
+  turn = null; speed = 0; angle = (a % 360 + 360) % 360;
+  if (!leaving) held.querySelector(".back").inert = angle !== 180;
 }
-function pickUp(spot) {
-  from = spot; turned = true;
-  held = spot.querySelector(".case").cloneNode(true);
+function tick(now) {
+  frame = 0;
+  let arrived = null;
+  if (turn) { // from the speed it has now down to a stop, exactly on a side
+    const { a, v, to, ms } = turn, t = between((now - turn.at) / ms, 0, 1), u = 1 - t;
+    angle = a * (1 + 2 * t) * u * u + to * t * t * (3 - 2 * t) + v * ms * t * u * u;
+    speed = 6 * t * u * (to - a) / ms + v * u * (1 - 3 * t);
+    if (t === 1) rest(to);
+  }
+  if (fly) {
+    const t = between((now - fly.at) / fly.ms, 0, 1);
+    lift = fly.a + (fly.to - fly.a) * (1 - (1 - t) ** 3);
+    if (t === 1) { arrived = fly.then; fly = null; }
+  }
+  pose();
+  if (turn || fly) start();
+  arrived?.();
+}
+function start() { frame ||= requestAnimationFrame(tick); }
+function turnTo(to, ms, v = speed) { turn = { a: angle, v, to, ms: calm ? 1 : ms, at: performance.now() }; start(); }
+function flyTo(to, ms, then) { fly = { a: lift, to, ms: calm ? 1 : ms, at: performance.now(), then }; start(); }
+function flip(d) { const to = side(turn ? turn.to : angle) + d * 180; turnTo(to, 750, 2 * (to - angle) / 750); }
+// Let go of it. The faster it's moving, the further it runs, up to about five times around.
+function release(v) {
+  v = between(v, -1.4, 1.4);
+  const to = side(angle + v * (300 + 1000 * Math.min(1, Math.abs(v) / 1.2))), left = to - angle;
+  if (Math.abs(left) < .01) return rest(to);
+  turnTo(to, v * left > 0 ? Math.max(400, 1.8 * left / v) : 450, v);
+}
+
+// Where the case on the shelf sits, seen from the middle of the screen
+function place() {
+  const a = from.getBoundingClientRect();
+  return { x: a.left + a.width / 2 - innerWidth / 2, y: a.top + a.height / 2 - innerHeight / 2, s: a.width / held.offsetWidth };
+}
+function pickUp(pick) {
+  if (held) return;
+  from = pick; angle = speed = lift = 0; ended = {};
+  held = pick.querySelector(".case").cloneNode(true);
+  faces = [["front", 0], ["spine", -90], ["edge", 90], ["back", 180]].map(([n, at]) => [held.querySelector("." + n), at]);
+  held.querySelector(".back").inert = false;
   hand.replaceChildren(held);
   dialog.showModal();
-  held.style.transition = "none";
-  held.style.transform = shelf();
-  held.offsetWidth;
-  held.style.transition = "";
-  spot.classList.add("out");
+  spot = place(); pose();
+  pick.classList.add("out");
   dialog.classList.add("up");
-  show();
-  held.querySelector(".go")?.focus({ preventScroll: true, focusVisible: false });
+  flyTo(1, 750); flip(1);
+  (held.querySelector(".go") ?? dialog).focus({ preventScroll: true, focusVisible: false });
   const film = held.querySelector("video");
   if (film && !calm) { film.muted = true; film.play().catch(() => {}); }
 }
 function putBack() {
-  if (!held) return;
-  const spot = from;
+  if (!held || leaving) return;
+  leaving = true; grab = null;
   held.querySelector("video")?.pause();
-  dialog.classList.remove("up");
-  held.style.transform = shelf();
-  held = null;
-  setTimeout(() => { dialog.close(); spot.classList.remove("out"); spot.querySelector(".take").focus({ preventScroll: true, focusVisible: false }); }, calm ? 0 : 640);
+  dialog.classList.remove("up", "turning");
+  spot = place();
+  turnTo(side(angle, 360), 600, between(speed, -.6, .6));
+  flyTo(0, 640, shelved);
 }
+function shelved() {
+  cancelAnimationFrame(frame); frame = 0; turn = fly = grab = held = null; leaving = false;
+  from.classList.remove("out"); dialog.classList.remove("up", "turning"); dialog.close();
+  from.querySelector(".take").focus({ preventScroll: true, focusVisible: false });
+}
+dialog.addEventListener("close", () => { if (held) shelved(); });
+
+dialog.addEventListener("pointerdown", (e) => {
+  if (!held || leaving || !e.isPrimary || e.button) return;
+  grab = { id: e.pointerId, x: e.clientX, caught: !fly && Math.abs(speed) > .05, moved: false, path: [] };
+  if (grab.caught) { turn = null; speed = 0; } // a hand on it stops it
+});
+dialog.addEventListener("pointermove", (e) => {
+  if (!grab || e.pointerId !== grab.id) return;
+  if (!grab.moved) {
+    if (Math.abs(e.clientX - grab.x) < 5) return;
+    grab.moved = true; grab.x = e.clientX; grab.a = angle; turn = null; speed = 0;
+    dialog.setPointerCapture(e.pointerId); dialog.classList.add("turning");
+  }
+  angle = grab.a + (e.clientX - grab.x) * 180 / held.offsetWidth; // across its own width is half way round
+  grab.path = [...grab.path.filter(([t]) => e.timeStamp - t < 90), [e.timeStamp, angle]];
+  start();
+});
+const letGo = (e) => {
+  if (!grab || e.pointerId !== grab.id) return;
+  const { moved, caught, path } = grab, [t0, a0] = path[0] ?? [0, 0], [t1, a1] = path.at(-1) ?? [0, 0];
+  grab = null; ended = { moved, caught, at: e.timeStamp };
+  dialog.classList.remove("turning");
+  if (moved) release(t1 - t0 > 8 && e.timeStamp - t1 < 60 ? (a1 - a0) / (t1 - t0) : 0); else if (!turn) release(0);
+};
+dialog.addEventListener("pointerup", letGo); dialog.addEventListener("pointercancel", letGo);
+dialog.addEventListener("dragstart", (e) => e.preventDefault());
+addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d && held && !leaving) { e.preventDefault(); flip(d); } });
+
 // The shelf. Some cases face you, the rest stand spine out, and scrolling sideways turns them.
 const row = document.querySelector(".row"), track = row.querySelector(".track"), stage = row.querySelector(".stage");
 const items = [...stage.querySelectorAll("li:not([role])")], THICK = .19;
@@ -374,10 +457,16 @@ items.reduce((after, li) => arrive(li, [...li.querySelectorAll(".front, .back, .
   arrive(wood, [getComputedStyle(wood, "::before")], null, 200));
 dialog.addEventListener("cancel", (e) => { e.preventDefault(); putBack(); });
 dialog.addEventListener("click", (e) => {
-  if (!held || e.target.closest("a")) return;
+  if (!held || leaving) return;
+  if (e.target.closest(".down")) return putBack();
+  const { moved, caught, at } = ended, just = e.timeStamp - at < 400, link = e.target.closest("a"); ended = {};
+  if (just && moved) return e.preventDefault(); // that was a turn, not a tap
+  if (link && !(just && caught)) return;
   // Goes by where the case is, not what was hit, since a case halfway round is too thin to hit.
-  const on = Math.abs(e.clientX - innerWidth / 2) < held.offsetWidth / 2 && Math.abs(e.clientY - innerHeight * .47) < held.offsetHeight / 2;
-  if (on) { turned = !turned; show(); } else putBack();
+  const on = Math.abs(e.clientX - innerWidth / 2) < held.offsetWidth / 2 && Math.abs(e.clientY - innerHeight / 2) < held.offsetHeight / 2;
+  if (!on) return putBack();
+  if (just && caught) return e.preventDefault(); // and that one was to stop it
+  if (!fly) flip(1);
 });
 </script>
 </body>
