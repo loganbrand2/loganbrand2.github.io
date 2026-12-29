@@ -27,11 +27,14 @@ header p { margin-top: 8px; color: var(--muted); }
 
 .sheet { display: flex; }
 .inputs, .results { padding: 32px 24px; display: flex; flex-direction: column; gap: 24px; }
-.inputs { flex: 0 0 42%; border-right: 1px solid var(--line); }
+.inputs { flex: 0 0 43%; border-right: 1px solid var(--line); }
 .results { flex: 1; min-width: 0; }
 label, .name { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); }
 label { display: block; line-height: 17px; padding-top: 4px; margin-bottom: 3px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin-top: auto; }
+.check { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 4px 0; line-height: 20px; cursor: pointer; }
+.check input { flex: none; width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--accent); box-shadow: none; cursor: pointer; }
+.check input:focus { outline: none; } .check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #problem { grid-column: 1 / -1; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--bad); }
 .box { position: relative; }
 .before, .after { position: absolute; top: 50%; translate: 0 -50%; font-weight: 500; color: var(--faint); pointer-events: none; }

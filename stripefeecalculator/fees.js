@@ -15,12 +15,18 @@ export function money(cents) {
 // Stripe rounds its fee to the nearest cent, with half a cent going up.
 export const fee = (gross, rate, fixed) => (gross * rate + fixed * 10000n + 5000n) / 10000n;
 
-// The smallest invoice that leaves at least `net` after the fee. Returns null when the rate is 100% or more,
-// because no invoice could ever cover it.
-export function invoice(net, rate, fixed) {
-  if (rate >= 10000n) return null;
-  if (net === 0n) return { gross: 0n, fee: 0n, net: 0n };
-  const gross = ((net + fixed) * 10000n - 5000n) / (10000n - rate) + 1n;
-  const f = fee(gross, rate, fixed);
-  return { gross, fee: f, net: gross - f };
+// What Stripe Invoicing adds on top of the card fee: 0.4% of the amount paid (its Starter plan, checked Dec 28, 2026).
+export const INVOICE_RATE = 40n;
+
+// The smallest invoice that leaves `net` after the fees. The card fee and the invoicing fee are rounded separately.
+// Returns null when the rates reach 100%, because no invoice could ever cover them.
+export function invoice(net, rate, fixed, extraRate = 0n) {
+  const left = 10000n - rate - extraRate;
+  if (left <= 0n) return null;
+  if (net === 0n) return { gross: 0n, card: 0n, extra: 0n, fee: 0n, net: 0n };
+  // Rounding moves the two fees by a cent at most, so start a cent low and step up to the first amount that works.
+  for (let gross = (net + fixed - 1n) * 10000n / left; ; gross++) {
+    const card = fee(gross, rate, fixed), extra = fee(gross, extraRate, 0n);
+    if (gross - card - extra >= net) return { gross, card, extra, fee: card + extra, net: gross - card - extra };
+  }
 }

@@ -41,6 +41,7 @@
           <label for="fixed">Fixed Fee (¢)</label>
           <div class="box"><span class="before">¢</span><input id="fixed" class="cents" inputmode="numeric" autocomplete="off" value="30"></div>
         </div>
+        <label class="check"><input id="sent" type="checkbox" autocomplete="off"><span>Sent as a Stripe invoice (+0.4%)</span></label>
         <p id="problem" role="alert" hidden>The fee has to be under 100%.</p>
       </div>
     </div>
@@ -63,13 +64,14 @@
     <div class="math"><div>
       <p id="no-steps" hidden>Enter an amount to see the math.</p>
       <div id="steps">
-        <p>1. Estimate Gross = (Net + Fixed) / (1 - Rate)</p>
+        <p id="s0"></p>
         <p class="work" id="s1"></p>
         <hr>
         <p id="s2"></p>
         <p class="work"><span id="s2a"></span><b id="s2b"></b></p>
+        <p class="work" id="s2more" hidden><span id="s2c"></span><b id="s2d"></b></p>
         <hr>
-        <p>3. Verify Net = Gross - Fee</p>
+        <p id="s3"></p>
         <p class="work"><span id="s3a"></span><b class="good" id="s3b"></b></p>
       </div>
     </div></div>

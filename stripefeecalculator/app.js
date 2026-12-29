@@ -1,7 +1,7 @@
-import { hundredths, money, fee, invoice } from "./fees.js";
+import { hundredths, money, invoice, INVOICE_RATE } from "./fees.js";
 
 const $ = (id) => document.getElementById(id);
-const net = $("net"), rate = $("rate"), fixed = $("fixed");
+const net = $("net"), rate = $("rate"), fixed = $("fixed"), sent = $("sent");
 const commas = (s) => s.replace(/\B(?=(\d{3})+$)/g, ",");
 
 // Each field keeps its last good text, and a keystroke that doesn't fit is undone.
@@ -25,6 +25,7 @@ field(net, (s) => {
 }, /^\d{0,10}(\.\d{0,2})?$/);
 field(rate, (s) => s.replace(/[%\s]/g, ""), /^\d{0,3}(\.\d{0,2})?$/);
 field(fixed, (s) => s.replace(/[¢\s]/g, ""), /^\d{0,6}$/);
+sent.addEventListener("change", update);
 net.addEventListener("blur", () => { if (net.value) net.value = money(hundredths(net.value)); });
 
 function show(name, cents) {
@@ -41,7 +42,8 @@ function show(name, cents) {
 
 function update() {
   const n = hundredths(net.value), r = hundredths(rate.value), f = BigInt(fixed.value || "0");
-  const result = invoice(n, r, f);
+  const extra = sent.checked ? INVOICE_RATE : 0n;
+  const result = invoice(n, r, f, extra);
   $("problem").hidden = result !== null;
   rate.setAttribute("aria-invalid", result === null);
   show("out-net", result && result.net);
@@ -53,13 +55,19 @@ function update() {
   $("no-steps").hidden = ready;
   if (!ready) return;
   const pct = `${Number(r) / 100}%`, g = money(result.gross);
-  // The fee before rounding, in dollars, to six places.
-  const raw = (result.gross * r + f * 10000n).toString().padStart(7, "0");
-  $("s1").textContent = `Gross ≈ ($${money(n)} + ${f}¢) / (1 - ${pct})`;
-  $("s2").textContent = `2. Calculate Fee = ${pct} × Gross + ${f}¢`;
-  $("s2a").textContent = `Fee = ${pct} × $${g} + ${f}¢ = $${commas(raw.slice(0, -6))}.${raw.slice(-6)} → `;
-  $("s2b").textContent = `$${money(result.fee)}`;
-  $("s3a").textContent = `$${g} - $${money(result.fee)} = `;
+  // A fee before rounding, in dollars, to six places.
+  const exact = (x) => { const s = x.toString().padStart(7, "0"); return `$${commas(s.slice(0, -6))}.${s.slice(-6)}`; };
+  const add = `${Number(extra) / 100}%`;
+  $("s0").textContent = `1. Estimate Gross = (Net + Fixed) / (1 - Rate${extra ? " - Invoice Rate" : ""})`;
+  $("s1").textContent = `Gross ≈ ($${money(n)} + ${f}¢) / (1 - ${pct}${extra ? ` - ${add}` : ""})`;
+  $("s2").textContent = `2. Calculate Fee = ${pct} × Gross + ${f}¢${extra ? `, plus ${add} × Gross` : ""}`;
+  $("s2a").textContent = `Fee = ${pct} × $${g} + ${f}¢ = ${exact(result.gross * r + f * 10000n)} → `;
+  $("s2b").textContent = `$${money(result.card)}`;
+  $("s2more").hidden = !extra;
+  $("s2c").textContent = `Invoice Fee = ${add} × $${g} = ${exact(result.gross * extra)} → `;
+  $("s2d").textContent = `$${money(result.extra)}`;
+  $("s3").textContent = `3. Verify Net = Gross - Fee${extra ? " - Invoice Fee" : ""}`;
+  $("s3a").textContent = `$${g} - $${money(result.card)}${extra ? ` - $${money(result.extra)}` : ""} = `;
   $("s3b").textContent = `$${money(result.net)}`;
 }
 
