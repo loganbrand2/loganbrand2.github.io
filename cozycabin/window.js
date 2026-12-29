@@ -14,23 +14,26 @@
 
   const FILL = `#version 300 es
     out vec2 p; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; p = vec2(q.x, 1. - q.y); gl_Position = vec4(q * 2. - 1., 0, 1); }`;
-  // The snow. Every flake is a real one, cut out of a film, and falls through real space outside the glass: near ones large and quick, far ones small and slow, all of them carried the same way by the same breeze.
+  // The snow. Every flake is a real one, cut out of a film, and falls through real space outside the glass: near ones large and quick, far ones small and slow, all of them carried the same way by the same wind. A gust gets to the near ones first and the far ones a moment later.
   const PANES = [-.77, 1.0, 1.54, 1.0], FLAKES = 11000;                                                  // the part of the wall the falling snow is drawn on: left, top, wide, high. and how many flakes are in the air out there
   const SNOW = `#version 300 es
     precision highp float; precision highp int;
-    uniform float t, hour, near, dots, gone; uniform vec2 eye; uniform vec4 box; flat out vec4 a; flat out vec4 b; flat out vec3 c;
+    uniform float t, hour, near, dots, gone, been[12], gust[12]; uniform vec2 eye; uniform vec4 box; flat out vec4 a; flat out vec4 b; flat out vec3 c;
     const float E = ${EYES.toFixed(2)}, D = ${BACK.toFixed(2)}, V = .60, T = 6.2831853;
     vec3 dice(int i, int j) { uvec3 v = uvec3(i, j, i ^ 7919) * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return vec3(v) / 4294967295.; }
     float slow(float n) { return T * floor(n * 3600. + .5) / 3600.; }                                     // so many turns a second, nudged so that every hour ends where it began
-    vec2 at(float t, vec2 p, float y, vec3 k, vec3 g) {                                                   // where the air has taken it: long lazy bends its neighbours share, and a small flutter of its own
+    vec2 ago(float s) { s = clamp(s * 4., 0., 10.99); int i = int(s); return mix(vec2(been[i], gust[i]), vec2(been[i + 1], gust[i + 1]), s - float(i)); }       // how far the air has moved since s seconds ago, and how hard it blew then
+    vec2 at(float t, vec2 p, float y, vec3 k, vec3 g, float blow) {                                       // where the air has taken it: long lazy bends its neighbours share, and a small flutter of its own. in a gust they lift and dip as well
       float x = p.x, z = p.y; vec2 o = vec2(.075 * sin(2.1 * z + .8 * x + .6 * y + slow(.031) * t + 1.2 * sin(.7 * x - .5 * y - slow(.047) * t)) + .027 * sin(4.7 * z - 1.9 * x + 1.7 * y + slow(.083) * t) + .009 * sin(9.1 * z + 3.3 * x - 2.9 * y - slow(.13) * t), .040 * sin(1.7 * x + 2.3 * z + 1.1 * y + slow(.059) * t));
+      o += blow * vec2(.022 * sin(3.4 * z + 2.3 * x - 1.3 * y + slow(.19) * t), .036 * sin(2.7 * x + 1.6 * z + .8 * y - slow(.27) * t) + .012 * sin(6.1 * x - 2.9 * z + 1.9 * y + slow(.46) * t));
       float w = .0018 + .0105 * k.x * k.x, n = slow(.42 + .85 * k.y) * t + T * k.z; return p + o + w * vec2(sin(n) + .45 * sin(n * 2. + T * g.x), .30 * sin(n * 2. + T * g.y));
     }
     void main() {
       int i = gl_VertexID; vec3 h = dice(i, 1), k = dice(i, 2), g = dice(i, 3); float r = pow(mix(9.94, 1030., h.x), 1. / 3.), y = r - D;                                             // even through the air, so there are many more far away than near
       float n = clamp(sqrt(-2. * log(max(h.y, 1e-6))) * cos(T * h.z), -2.2, 2.6), size = .0041 * exp(.50 * n), wide = box.z * r / D + .6, high = box.w * r / D + .5, rate = floor(V * (.86 + .22 * g.z + .085 * n) / high * 3600. + .5) / 3600.;
       float f = rate * t + g.y, turn = floor(f); vec3 e = dice(i, 11 + int(turn + .5 + hour * rate * 3600.)); f -= turn; float up = E + (box.y - E) * r / D + .25;                    // each time it comes round it is another flake in another place
-      vec2 p = vec2(mod(e.x * wide + gone, wide) - .5 * wide, up - f * high), now = at(t, p, y, k, g), was = at(t - .005, p + vec2(0, rate * high * .005), y, k, g); float q = near / (near + y);
+      float late = .20 * y; vec2 then = ago(late); float x0 = mod(e.x * wide + gone - then.x, wide) - .5 * wide, more = .35 * (x0 / wide + .5); vec2 here = ago(late + more); float pace = (here.x - ago(late + more - .1).x) * 10.;
+      vec2 p = vec2(x0 - (here.x - then.x), up - f * high), now = at(t, p, y, k, g, here.y), was = at(t - .005, p + vec2(-pace * .005, rate * high * .005), y, k, g, here.y); float q = near / (near + y);
       vec2 s = eye + (now - vec2(0, E) - eye) * q, go = (now - was) * q * dots; float body = size * q * dots, soft = .0034 * abs(1. / (near + y) - .154) / .311 * dots, all = sqrt(body * body + soft * soft), l = min(length(go), 3. * all), white = mix(.55, 1., sqrt(k.z)) * exp(-.045 * y) * body * body / (all * all);
       float thick = .5 + .5 * sin(2.9 * (e.x * wide) + 1.3 * y + 2. * sin(2.3 * g.y * high + .9 * y)); if (g.x > mix(.34, 1., thick)) white = 0.;                       // it comes in thicker and thinner patches, as it does
       if (all < 1.7) { white *= all * all / 2.89; all = 1.7; }                                            // smaller than a dot of the screen, so it is fainter instead
@@ -108,7 +111,7 @@
     function program(v, f) {
       const q = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([k, src]) => { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(q, s); });
       gl.linkProgram(q); if (!gl.getProgramParameter(q, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(q));
-      const at = {}; for (let i = 0, n = gl.getProgramParameter(q, gl.ACTIVE_UNIFORMS); i < n; i++) { const u = gl.getActiveUniform(q, i).name; at[u] = gl.getUniformLocation(q, u); } return { q, at };
+      const at = {}; for (let i = 0, n = gl.getProgramParameter(q, gl.ACTIVE_UNIFORMS); i < n; i++) { const u = gl.getActiveUniform(q, i).name.replace('[0]', ''); at[u] = gl.getUniformLocation(q, u); } return { q, at };
     }
     const room = program(FILL, ROOM), snow = program(SNOW, FLAKE), none = gl.createVertexArray(), tex = {}, size = {}, air = { t: gl.createTexture(), f: gl.createFramebuffer(), w: 0, h: 0 };
     // kind: light is kept as light, one is a single number, plain is as it comes, grain is film grain, film is a frame of a moving picture, blaze is one that also gets blurred in steps, flake is the sheet of cut-out snowflakes
@@ -124,15 +127,17 @@
       for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) d[k] = Math.max(0, Math.min(255, 127.5 + 78 * (at(i, j) + .45 * (at(i - 1, j) + at(i + 1, j) + at(i, j - 1) + at(i, j + 1))))); texture('grain', d, 'grain'); }
     const empty = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, empty); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     const NAMES = ['day', 'fire', 'cover', 'lean', 'deep', 'spark', 'dial', 'woods', 'fog', 'falling', 'steam', 'glow', 'grain', 'shine', 'blaze', 'glass'], mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    const STILL = { been: new Float32Array(12), gust: new Float32Array(12) };
     // the falling snow is drawn first, by itself, on a sheet as fine as the screen
     function fall(m, dot) {
       const k = Math.min(1, 2048 / (PANES[2] * dot)), w = Math.max(2, Math.round(PANES[2] * dot * k)), h = Math.max(2, Math.round(PANES[3] * dot * k)), u = snow.at; gl.bindTexture(gl.TEXTURE_2D, air.t);
       if (air.w !== w || air.h !== h) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(e => gl.texParameteri(gl.TEXTURE_2D, e, gl.CLAMP_TO_EDGE)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(e => gl.texParameteri(gl.TEXTURE_2D, e, gl.LINEAR)); air.w = w; air.h = h; gl.bindFramebuffer(gl.FRAMEBUFFER, air.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, air.t, 0); }
       gl.bindFramebuffer(gl.FRAMEBUFFER, air.f); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(snow.q); gl.bindVertexArray(none); gl.bindTexture(gl.TEXTURE_2D, tex.flake); gl.uniform1i(u.flake, 0);
-      const now = (m.now || 0) + 40, hour = Math.floor(now / 3600); gl.uniform1f(u.t, now - hour * 3600); gl.uniform1f(u.hour, hour); gl.uniform1f(u.near, m.near); gl.uniform1f(u.dots, dot * k); gl.uniform1f(u.gone, m.drift || 0); gl.uniform2fv(u.eye, m.eye); gl.uniform4fv(u.box, PANES);
+      const now = (m.now || 0) + 40, hour = Math.floor(now / 3600); gl.uniform1f(u.t, now - hour * 3600); gl.uniform1f(u.hour, hour); gl.uniform1f(u.near, m.near); gl.uniform1f(u.dots, dot * k); { const a = m.air || STILL; gl.uniform1f(u.gone, m.air ? a.gone : m.drift || 0); gl.uniform1fv(u.been, a.been); gl.uniform1fv(u.gust, a.gust); } gl.uniform2fv(u.eye, m.eye); gl.uniform4fv(u.box, PANES);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.drawArrays(gl.POINTS, 0, FLAKES); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); tex.falling = air.t;
     }
     // m: see is what the screen shows (left, top, wide, high). near is how far we stand from the wall now, and eye how far the head has moved. burn is how bright the fire is against its usual, and how much of each of the six pictures of moving light to mix in.
+    // air is the wind: how far it has carried the snow, and how hard it blew over the last three seconds.
     // heat is how well the fire has caught. spark is the match. dawn goes from 0 to 1 over the morning. blur is how far out of focus the woods are. on is the light behind the radio's dial, and point the way its needle points
     function draw(m) {
       if (gl.isContextLost() || !tex.day || !tex.cover || !tex.woods || !tex.deep) return false;

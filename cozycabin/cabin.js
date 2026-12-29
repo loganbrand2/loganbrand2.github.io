@@ -75,6 +75,15 @@
   // The fire. A match, a little kindling, then the logs. The way it flickers is the way a real one did
   let lit = false, tended = false, turned = -1e6, from = 0, heat = 0, spark = 0, rhythm = 0, before = 0, lamp = 0, point = 0, slow = 0, count = 0, last = 0, blur = 1, drift = Math.random(), began = 0, glow_ = '';
   const eye = [0, 0], noise = (t, s) => { const i = Math.floor(t), f = t - i, n = k => { const r = Math.sin((k + s) * 127.1) * 43758.5453; return r - Math.floor(r); }, u = f * f * (3 - 2 * f); return (n(i) * (1 - u) + n(i + 1) * u) * 2 - 1; };
+  // The wind. One wind for everything out there: it carries the snow, and is what you hear. The firs hold still, because bending a photograph of a tree only warps it. The gusts come and go the way they did in five minutes of a real recording, the same one the sound is made from (sound/rhythm.py). How hard it blew every half second, one letter each
+  const GUSTS = '0zxtqmiebZXVVXZdghgdZXVUUTSRQQQRRRQPONMLMNNLKKLNOOPQTWZaabbbbbbYVSPMMNPSVXZabccccbZWSPPRTUUVZgloqpnjfaVRNLJJKKKLNPQRSTUVVWWWXafnv01xqljjlquuqjcVOHDBBBBCCAAAAAAADHIJJIGDCCDCCDHMSYdhjjlortvxz0111zupmnpsuwwwwvspnljihfeefhknpqruwxvuuw02343320xvuutrpnnmnnmmlkjiiklopqqrqomjgedcbZXWXZaZYWUQNKJKMPRSTUUUUVXabaYYZdinsxzyvspmkjkmprqomjgdZYZejmlifeefgfcZVRPPONOQRRRRRRRRSRRSVYaaZXVSOKHFEEGILOQQQPPQRSTWadfhikkigdaZaaaZYWVWXXWVWWVVXYYYXXYZbhpy6///////950upmkhfeeeefhiihghjnrvxyywtpmifeeeddcaYYbfiloqqnkgcXUSQOMLKLMOPQQRRQPNNPQQOLJHHJMPQSVaeghghiiknopppnmmnnmjgeedcaXVTTSSTTUVUTRRUYchmrvx', BLEW = Array.from(GUSTS, c => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.indexOf(c) / 63), pace = k => .20 + .28 * Math.pow(k, 1.2), miles = [0];                  // pace: how fast the snow is carried, in metres a second
+  BLEW.forEach((k, i) => miles.push(miles[i] + .25 * (pace(k) + pace(BLEW[(i + 1) % BLEW.length]))));
+  const hour0 = [59, 87, 106, 149, 210, 226][Math.floor(Math.random() * 6)];                             // it is blowing when you get there, and the first gust is about five seconds off
+  function wind(t) { const n = BLEW.length, x = Math.max(0, t) * 2, turn = Math.floor(x / n), k = x - turn * n, i = Math.floor(k), f = k - i, a = BLEW[i], b = BLEW[(i + 1) % n]; return [a + (b - a) * f, turn * miles[n] + miles[i] + .5 * f * (pace(a) + .5 * f * (pace(b) - pace(a)))]; }
+  function air_(t) {                                                       // t: seconds of wind. what the picture needs to know about it
+    const now = wind(t), been = new Float32Array(12), gust = new Float32Array(12); for (let i = 0; i < 12; i++) { const w = wind(t - i / 4); been[i] = now[1] - w[1]; gust[i] = w[0]; }
+    return { gone: now[1], been, gust };
+  }
   function light(yes) { if (yes === lit) return; lit = yes; tended = true; from = heat; turned = performance.now(); say(); crackle(); if (!still.hidden) hung(); }
   function hung() { warm.classList.toggle('lit', lit); controls.style.setProperty('--heat', lit ? 1 : 0); }
   function burning(t) {                                                // how well it has caught, some seconds after it was lit or put out
@@ -93,7 +102,7 @@
   const MORNING = 25 * 60;                           // seconds from blue to the first real daylight, for anyone who stays
   function paint(ms) {
     const t = ms / 1000, s = near / BACK; see[0] = base[0] * s; see[1] = EYES + (base[1] - EYES) * s; see[2] = base[2] * s; see[3] = base[3] * s; const live = began ? t - began : 0;
-    return view.draw({ see, now: calm.matches ? 0 : t, near, eye, burn: flames(), heat, spark, dawn: calm.matches ? .1 : smooth((live - 120) / MORNING), blur, on: lamp, point, drift });
+    return view.draw({ see, now: calm.matches ? 0 : t, near, eye, burn: flames(), heat, spark, dawn: calm.matches ? .1 : smooth((live - 120) / MORNING), blur, on: lamp, point, drift, air: calm.matches ? null : air_(live + hour0) });
   }
   function step(ms) {
     requestAnimationFrame(step); const dt = Math.min(.1, (ms - before) / 1000 || 0); before = ms; if (!view || !ready || !view.tex.woods) return; const t = ms / 1000;
@@ -104,10 +113,9 @@
     else {
       const k = lit ? t - turned / 1000 : 99, to = k < 1.7 ? .5 : live < 1.7 ? 1 : 0; blur += (to - blur) * Math.min(1, dt * (to > blur ? 5 : 1.15)); if (blur < .021 && !to) blur = 0;                              // the eye goes to the match, then back out to the snow
       near = BACK * (1.045 - .090 * smooth(live / 170));                                      // you stand still, and only ever come a little closer to the glass
-      drift += dt * (.085 + .050 * noise(t / 19, 5) + .022 * noise(t / 6.3, 9));                                       // the breeze is always from the left, and never quite the same
       keepTime(dt);
     }
-    if (ms - handed > 200 || stale) { handed = ms; follow(BACK / near); const h = between(heat * (1 + 1.2 * (flames()[0] - 1)), 0, 1).toFixed(2); if (h !== glow_) controls.style.setProperty('--heat', glow_ = h); }
+    if (ms - handed > 200 || stale) { handed = ms; follow(BACK / near); if (air) air.wind(wind(live + hour0)[0]); const h = between(heat * (1 + 1.2 * (flames()[0] - 1)), 0, 1).toFixed(2); if (h !== glow_) controls.style.setProperty('--heat', glow_ = h); }
     if (!quiet) films(); else for (const n in REELS) if (REELS[n].want && !REELS[n].bad) { films(); stale = true; if (REELS[n].seen >= 0) halt(REELS[n]); }
     if (quiet && !stale && was === [heat, lamp, point, blur].join()) return; if (paint(ms)) stale = false;
     if (ms - last < 250) { count++; slow += ms - last; if (count === 120) { if (slow / count > 25 && sharp > .5) { sharp *= .82; fit(); } count = slow = 0; } } last = ms;      // if frames come late for a couple of seconds, draw a little less finely
@@ -207,5 +215,5 @@
   ['pointerover', 'focusin'].forEach(n => icons.addEventListener(n, tell));
   document.addEventListener('click', e => { if (e.detail && document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });   // a click shouldn't pin them open; the keyboard still can
   ['pointermove', 'pointerdown', 'keydown', 'focusin'].forEach(n => addEventListener(n, wake, { passive: true })); wake();
-  window.cabin = { flames, fire, outside, air, radio, hiss, turnSound, fit, skip, flip, turnTo, zone, SONGS, get lying() { return lying; }, get busy() { return busy; }, get slim() { return slim; }, get shows() { return shows(); }, see, base, eye, light, REELS, paint: () => paint(performance.now()), hurry: s => { turned -= s * 1000; began -= s; }, get view() { return view; }, get ready() { return ready; }, get fine() { return fine; }, get sharp() { return sharp; }, get song() { return SONGS[at][0]; }, get loud() { return loud; }, get point() { return point; }, get lit() { return lit; }, get heat() { return heat; }, get blur() { return blur; }, get beat() { return beat; }, set heat(v) { heat = v; }, get near() { return near; } };
+  window.cabin = { wind, air_, flames, fire, outside, air, radio, hiss, turnSound, fit, skip, flip, turnTo, zone, SONGS, get lying() { return lying; }, get busy() { return busy; }, get slim() { return slim; }, get shows() { return shows(); }, see, base, eye, light, REELS, paint: () => paint(performance.now()), hurry: s => { turned -= s * 1000; began -= s; }, get view() { return view; }, get ready() { return ready; }, get fine() { return fine; }, get sharp() { return sharp; }, get song() { return SONGS[at][0]; }, get loud() { return loud; }, get point() { return point; }, get lit() { return lit; }, get heat() { return heat; }, get blur() { return blur; }, get beat() { return beat; }, set heat(v) { heat = v; }, get near() { return near; } };
 })();
